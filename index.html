@@ -284,6 +284,10 @@ td.grp span{font-weight:400;color:var(--mute);font-size:13px;margin-left:8px}
 .fb{display:inline-flex;gap:6px;flex-wrap:wrap}
 .lnk{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 10px;min-height:36px;font-size:13px;font-weight:600;white-space:nowrap}
 .lnk.k{border-color:var(--acc);color:var(--acc)}
+.lnk.view{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--blue);color:var(--blue);background:#eef6fb;min-height:38px;padding:6px 12px}
+.lnk.view:hover{background:var(--blue);color:#fff}
+.lnk.view svg{width:16px;height:16px;flex:none}
+.pane[hidden]{display:none!important}
 .lnk[disabled]{opacity:.35;cursor:not-allowed}
 .pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:14px}
 .empty{padding:40px 16px;text-align:center;color:var(--mute);background:var(--panel);border:1px solid var(--line)}
@@ -692,7 +696,7 @@ function chartClick(f,vv){
 /* ===== TABEL ===== */
 function fileBtns(r,i){
   const b=driveId(r.bukti)||r.bukti,k=driveId(r.kw)||r.kw;
-  return `<span class="fb"><button class="lnk" type="button" data-p="${i}" ${b?'':'disabled'}>Bukti</button><button class="lnk k" type="button" data-p="${i}" ${k?'':'disabled'}>Kuitansi</button></span>`;
+  return `<button class="lnk view" type="button" data-p="${i}" ${b||k?'':'disabled'} title="Lihat bukti bayar & kuitansi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>Lihat bukti</button>`;
 }
 function render(){
   $('resInfo').textContent=`${VIEW.length.toLocaleString('id-ID')} transaksi ditampilkan`;
@@ -741,7 +745,7 @@ function frame(el,url){
 }
 function openDoc(title,sub,a,b,la,lb){
   $('mTitle').textContent=title;$('mSub').textContent=sub;
-  $('paneA').hidden=a===null;$('hA').textContent=la||'Bukti bayar';$('hB').textContent=lb||'Kuitansi';
+  $('paneA').hidden=a===null;$('paneA').style.display=a===null?'none':'';$('hA').textContent=la||'Bukti bayar';$('hB').textContent=lb||'Kuitansi';
   $('mpanes').classList.toggle('one',a===null);
   if(a!==null)frame('frBukti',a);frame('frKw',b);
   $('modal').classList.add('on');$('mClose').focus();
