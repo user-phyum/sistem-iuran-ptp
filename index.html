@@ -481,8 +481,9 @@ const dec=x=>atob(x.split('').reverse().join(''));
    RUMAH YANG DISEMBUNYIKAN (diatur manual, tidak tampil di web)
    - Tulis nomor rumah persis seperti di sheet BLOK (kolom B), mis. 'A-8xxx'
      atau cukup nomornya, mis. 'A-8'. Huruf besar/kecil & spasi diabaikan.
-   - Rumah di daftar ini tidak muncul di menu "Status bayar rumah" dan tidak
-     dihitung dalam jumlah rumah, sudah/belum bayar, tunggakan, maupun
+   - Rumah di daftar ini disembunyikan dari SELURUH tampilan web: dropdown
+     filter (nomor rumah, nama, blok), pencarian, tabel & matriks riwayat
+     iuran, grafik/statistik iuran, menu Status bayar rumah, dan grafik
      tingkat pembayaran di Laporan saldo.
    - Data di spreadsheet tidak berubah.
    ================================================================ */
@@ -500,9 +501,10 @@ const HIDDEN_HOUSES=[
   'E-26',
   'G-20',
 ];
-// true = pembayaran dari rumah tersembunyi juga dikeluarkan dari Riwayat iuran,
-// statistik iuran & perhitungan saldo. Biarkan false agar uang yang sudah masuk tetap tercatat di kas.
-const HIDE_PAYMENTS_TOO=false;
+// Uang iuran dari rumah tersembunyi yang SUDAH masuk tetap dihitung dalam saldo kas
+// (menu Laporan saldo) agar saldo sesuai uang yang benar-benar ada.
+// Ubah ke false bila pembayaran rumah tersembunyi juga tidak ingin dihitung di saldo.
+const HIDDEN_COUNT_IN_SALDO=true;
 
 const SALDO_AWAL=0;          // saldo kas sebelum catatan pertama (isi jika ada)
 const SALDO_AWAL_SEJAK='';   // opsional, mis. '2025-06' (kosong = bulan catatan pertama)
@@ -531,7 +533,7 @@ function rumahKey(r){const s=String(r||'').trim().toUpperCase();const m=s.match(
 const cmpRumah=(a,b)=>a.rk.blok.localeCompare(b.rk.blok)||a.rk.n-b.rk.n||a.rk.suf.localeCompare(b.rk.suf);
 const stCls=s=>{s=s.toUpperCase();return s==='LUNAS'?'ok':s?(s.includes('SUDAH')||s.includes('PROSES')||s.includes('BELUM')?'warn':'oth'):'oth'};
 
-let ALL=[],VIEW=[],page=1,mode='table',lastLoad=null,timer=null;
+let ALL=[],ALLRAW=[],VIEW=[],page=1,mode='table',lastLoad=null,timer=null;
 
 /* ===== MUAT DATA ===== */
 let HOUSES=[],KAS=[],PAY=new Map();
@@ -550,7 +552,7 @@ async function getCsv(key){
 async function load(){
   $('syncTxt').textContent='Mengambil data terbaru…';$('reload').disabled=true;
   const [a,b,c]=await Promise.all(['iuran','rumah','kas'].map(getCsv));
-  ALL=toRecords(a.rows);if(HIDE_PAYMENTS_TOO&&HIDDEN_HOUSES.length)ALL=ALL.filter(r=>!isHidden(r.rumah,r.rk.norm));HOUSES=parseHouses(b.rows);KAS=parseKas(c.rows);buildPay();lastLoad=new Date();
+  ALLRAW=toRecords(a.rows);ALL=HIDDEN_HOUSES.length?ALLRAW.filter(r=>!isHidden(r.rumah,r.rk.norm)):ALLRAW;HOUSES=parseHouses(b.rows);KAS=parseKas(c.rows);buildPay();lastLoad=new Date();
   const bad=[a,b,c].filter(x=>x.err);
   $('syncTxt').textContent=bad.length?(bad.every(x=>x.cached)?'Gagal memperbarui — menampilkan salinan tersimpan':'Sebagian data gagal dimuat. Periksa koneksi lalu muat ulang.')
     :`${ALL.length.toLocaleString('id-ID')} iuran · ${HOUSES.length} rumah · ${KAS.length} catatan kas · diperbarui ${lastLoad.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}`;
@@ -882,9 +884,10 @@ function renderKas(){
 
 /* ===== LAPORAN SALDO ===== */
 let selMonth=null;
+const SALDO_SRC=()=>HIDDEN_COUNT_IN_SALDO?ALLRAW:ALL;
 function ledger(basis){
   const L=new Map(),add=(k,f,v)=>{const o=L.get(k)||{iuran:0,lain:0,keluar:0,ni:0};o[f]+=v;if(f==='iuran')o.ni++;L.set(k,o)};
-  for(const r of ALL){let k=null;if(basis==='ts'){if(r.ts)k=r.ts.getFullYear()*12+r.ts.getMonth()}else if(r.tahun&&r.mi>=0)k=r.tahun*12+r.mi;if(k!=null)add(k,'iuran',r.nominal)}
+  for(const r of SALDO_SRC()){let k=null;if(basis==='ts'){if(r.ts)k=r.ts.getFullYear()*12+r.ts.getMonth()}else if(r.tahun&&r.mi>=0)k=r.tahun*12+r.mi;if(k!=null)add(k,'iuran',r.nominal)}
   for(const r of KAS)add(r.y*12+r.m,r.jenis==='Masuk'?'lain':'keluar',r.n);
   const keys=[...L.keys()].sort((a,b)=>a-b);if(!keys.length)return {L,first:null,last:null};
   let first=keys[0];if(SALDO_AWAL_SEJAK){const [yy,mm]=SALDO_AWAL_SEJAK.split('-').map(Number);if(yy&&mm)first=Math.min(first,yy*12+mm-1)}
@@ -912,7 +915,7 @@ function renderLaporan(){
   let det='';
   if(selMonth!=null){const k=Y*12+selMonth,o=S.get(k);if(o){
     const ki=KAS.filter(r=>r.y===Y&&r.m===selMonth);
-    const iu=ALL.filter(r=>basis==='ts'?(r.ts&&r.ts.getFullYear()===Y&&r.ts.getMonth()===selMonth):(r.tahun===Y&&r.mi===selMonth));
+    const iu=SALDO_SRC().filter(r=>basis==='ts'?(r.ts&&r.ts.getFullYear()===Y&&r.ts.getMonth()===selMonth):(r.tahun===Y&&r.mi===selMonth));
     det=`<div class="detail" id="lDetail"><h3 style="margin:0 0 8px">Rincian ${BULAN[selMonth]} ${Y}</h3>
       <p style="margin:0 0 8px">Saldo awal <b>${esc(rp(o.open))}</b> + iuran <b>${esc(rp(o.iuran))}</b> (${iu.length} transaksi dari ${new Set(iu.map(r=>r.rk.norm)).size} rumah) + pemasukan lain <b>${esc(rp(o.lain))}</b> − pengeluaran <b>${esc(rp(o.keluar))}</b> = saldo akhir <b class="${neg(o.close)}">${esc(rp(o.close))}</b>.</p>
       <p class="swipe">Geser tabel ke samping untuk melihat semua kolom →</p><div class="scroll"><table class="t fix"><thead><tr><th>Tanggal</th><th>Uraian kas</th><th>Jenis</th><th style="text-align:right">Nominal</th></tr></thead><tbody>${ki.map(r=>`<tr><td class="mono">${esc(r.d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'}))}</td><td>${esc(r.nama)}</td><td>${r.jenis}</td><td class="num">${esc(rp(r.n))}</td></tr>`).join('')||'<tr><td colspan="4">Tidak ada catatan kas bulan ini.</td></tr>'}</tbody></table></div>
