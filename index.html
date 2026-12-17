@@ -45,7 +45,7 @@ header.top h1{font-size:clamp(28px,4.6vw,48px);font-weight:800;letter-spacing:-.
 .paywrap{flex:1 1 100%;display:flex}
 .paywrap .paybtn{width:100%;justify-content:center}@media(min-width:980px){.paywrap .paybtn{width:auto}}
 @media(min-width:980px){.paywrap{flex:0 0 auto}}
-.paybtn{position:relative;display:inline-flex;align-items:center;gap:12px;background:linear-gradient(135deg,#f26a0a,#ff8a1f);color:#fff;border:0;border-radius:14px;padding:12px 22px 12px 16px;min-height:60px;text-align:left;box-shadow:0 6px 18px rgba(242,106,10,.45),inset 0 -3px 0 rgba(0,0,0,.15);cursor:pointer;transition:transform .15s}
+.paybtn{position:relative;display:inline-flex;text-decoration:none;align-items:center;gap:12px;background:linear-gradient(135deg,#f26a0a,#ff8a1f);color:#fff;border:0;border-radius:14px;padding:12px 22px 12px 16px;min-height:60px;text-align:left;box-shadow:0 6px 18px rgba(242,106,10,.45),inset 0 -3px 0 rgba(0,0,0,.15);cursor:pointer;transition:transform .15s}
 .paybtn:hover{transform:translateY(-2px)}
 .paybtn:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
 .paybtn svg{width:30px;height:30px;flex:none;background:rgba(255,255,255,.2);border-radius:8px;padding:4px}
@@ -53,20 +53,12 @@ header.top h1{font-size:clamp(28px,4.6vw,48px);font-weight:800;letter-spacing:-.
 .paybtn small{display:block;font-size:13px;opacity:.92}
 .paybtn::after{content:"";position:absolute;inset:-4px;border-radius:17px;border:3px solid #f26a0a;animation:ring 1.8s ease-out infinite;pointer-events:none}
 @keyframes ring{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
-.payfab{position:fixed;right:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;gap:8px;background:#f26a0a;color:#fff;border:3px solid #fff;border-radius:99px;padding:12px 20px 12px 14px;min-height:56px;font-weight:800;font-size:16px;box-shadow:0 8px 22px rgba(0,0,0,.25);cursor:pointer;transition:opacity .2s,transform .2s}
+.payfab{text-decoration:none;position:fixed;right:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;gap:8px;background:#f26a0a;color:#fff;border:3px solid #fff;border-radius:99px;padding:12px 20px 12px 14px;min-height:56px;font-weight:800;font-size:16px;box-shadow:0 8px 22px rgba(0,0,0,.25);cursor:pointer;transition:opacity .2s,transform .2s}
 .payfab svg{width:24px;height:24px}
 .payfab.hide{opacity:0;transform:translateY(20px);pointer-events:none}
 .payfab::before{content:"";position:absolute;inset:-3px;border-radius:99px;box-shadow:0 0 0 0 rgba(242,106,10,.6);animation:pulse 2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,106,10,.55)}70%{box-shadow:0 0 0 16px rgba(242,106,10,0)}100%{box-shadow:0 0 0 0 rgba(242,106,10,0)}}
-#payModal .mbox{height:min(94vh,980px);width:min(760px,100%)}
-#payModal .mhead{background:#fff1e6;border-bottom:3px solid var(--acc)}
-.payframe{flex:1;position:relative;background:#fff;min-height:0}
-.payframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.payframe .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
-.payfoot{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
-.payfoot a{color:var(--blue);font-weight:700}
-@media(max-width:600px){#payModal{padding:0}#payModal .mbox{height:100%;border-radius:0}}
-@media print{.paywrap,.payfab,#payModal{display:none!important}}
+@media print{.paywrap,.payfab{display:none!important}}
 </style>
 <header class="top"><div class="wrap">
   <div class="brand">
@@ -77,7 +69,7 @@ header.top h1{font-size:clamp(28px,4.6vw,48px);font-weight:800;letter-spacing:-.
     </div>
   </div>
   <div class="paywrap">
-    <button class="paybtn" type="button" data-pay><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span><b>Bayar iuran sekarang</b><small>Isi form &amp; unggah bukti transfer</small></span></button>
+    <a class="paybtn" href="https://multi-form.my.canva.site/form-bayar-ptp" target="_blank" rel="noopener" data-pay><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span><b>Bayar iuran sekarang</b><small>Isi form &amp; unggah bukti transfer · buka di tab baru ↗</small></span></a>
   </div>
   <div class="sync">
     <span id="syncTxt">Memuat data dari spreadsheet…</span>
@@ -121,6 +113,20 @@ nav.menu a:nth-child(2) i{background:var(--teal)}nav.menu a:nth-child(3) i{backg
 .tile.ok{border-color:var(--ok);background:#dcf5ea;color:#075c3d}
 .tile.no{border-color:#d9534f;background:#fdecea;color:#a12a26}
 .tile.part{border-color:var(--warn);background:#fdf0d8;color:#7a4a00}
+.ulist h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ulist .cnt{background:#c0392b;color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
+.ulist .done{background:#dcf5ea;color:#075c3d;border-radius:8px;padding:10px 14px;font-weight:600}
+.ugrid{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.urow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:start}
+.urow:last-child{border-bottom:0}
+.urow:nth-child(even){background:#fafbfc}
+.ub{font-weight:800;color:var(--blue);line-height:1.2;padding-top:5px}
+.ub small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.uchips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.uchip{border:1.5px solid #e3a09d;background:#fdecea;color:#a12a26;border-radius:6px;padding:4px 9px;font-weight:700;font-size:13.5px;min-height:32px;cursor:pointer;white-space:nowrap}
+.uchip:hover{background:#f9d6d3}
+@media(max-width:600px){.urow{grid-template-columns:minmax(0,1fr);gap:6px}.ub{display:flex;gap:8px;align-items:baseline;padding:0}.ub small{display:inline}}
+@media print{.urow{padding:4px 8px;break-inside:avoid}.uchip{min-height:0;padding:1px 5px;font-size:10px}}
 .warnbox{background:#fff8e6;border:1px solid #f0c36d;border-radius:8px;padding:10px 14px;font-size:14px;margin:10px 0}
 table.m td.no{background:#fdecea;color:#a12a26}
 table.t tfoot td{font-weight:800;border-top:2px solid var(--blue);background:#f6fafc}
@@ -463,14 +469,7 @@ table.m td.h{box-shadow:2px 0 0 var(--line)}
 .pbtn{white-space:nowrap}
 @media print{.swipe{display:none!important}table.t.fix td:first-child,table.m td.h{position:static}}
 </style>
-<button class="payfab hide" id="payFab" type="button" data-pay aria-label="Bayar iuran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Bayar iuran</button>
-<div class="modal" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payTitle">
-  <div class="mbox">
-    <div class="mhead"><div><h3 id="payTitle">Form pembayaran iuran</h3><div class="muted">Isi data, pilih bulan, lalu unggah bukti bayar. Tekan × jika sudah selesai.</div></div><button class="close" id="payClose" type="button" aria-label="Tutup form">×</button></div>
-    <div class="payframe" id="payFrame"><div class="ld">Memuat form pembayaran…</div></div>
-    <div class="payfoot"><span>Form tidak tampil atau tidak bisa diisi?</span><span><button class="ghost" type="button" id="payReload" style="min-height:36px;padding:4px 10px">Muat ulang form</button> <a href="https://multi-form.my.canva.site/form-bayar-ptp" target="_blank" rel="noopener">Buka form di tab baru</a></span></div>
-  </div>
-</div>
+<a class="payfab hide" id="payFab" href="https://multi-form.my.canva.site/form-bayar-ptp" target="_blank" rel="noopener" data-pay aria-label="Bayar iuran (buka di tab baru)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Bayar iuran</a>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script>
 {
@@ -478,6 +477,33 @@ table.m td.h{box-shadow:2px 0 0 var(--line)}
 // Sumber data (alamat disandikan): iuran, daftar rumah (kolom B), kas pengeluaran/pemasukan lain
 const SRCS={iuran:'==gdzNWP0VHc0V3bmUWdyRXPlx2Zul2cmcTM4QTN3ADOwITPkl2Z/IWdw9SRC9UdDJDRZNUewdUYlZUa01EUEljYZlTVBhUS4pmenVHR652aDB1d3MFerp1b1Q2UxY2c5FVY4UjMsVnWaVURiRXdadjQrlVWKNjMnNldx0CWDFEUy8SZvQ2LzRXZlh2ckFWZyB3cv02bj5SZsd2bvdmLzN2bk9yL6MHc0RHa',rumah:'==gdzNWP0VHc0V3bmUWdyRXPlx2Zul2cmYjM1UDN2cDOwITPkl2Z/IWdw9SRC9UdDJDRZNUewdUYlZUa01EUEljYZlTVBhUS4pmenVHR652aDB1d3MFerp1b1Q2UxY2c5FVY4UjMsVnWaVURiRXdadjQrlVWKNjMnNldx0CWDFEUy8SZvQ2LzRXZlh2ckFWZyB3cv02bj5SZsd2bvdmLzN2bk9yL6MHc0RHa',kas:'==gdzNWP0VHc0V3bmUWdyRXPlx2Zul2cmITOyQDMxcTN1ETPkl2Z/IWdw9SRC9UdDJDRZNUewdUYlZUa01EUEljYZlTVBhUS4pmenVHR652aDB1d3MFerp1b1Q2UxY2c5FVY4UjMsVnWaVURiRXdadjQrlVWKNjMnNldx0CWDFEUy8SZvQ2LzRXZlh2ckFWZyB3cv02bj5SZsd2bvdmLzN2bk9yL6MHc0RHa'};
 const dec=x=>atob(x.split('').reverse().join(''));
+/* ================================================================
+   RUMAH YANG DISEMBUNYIKAN (diatur manual, tidak tampil di web)
+   - Tulis nomor rumah persis seperti di sheet BLOK (kolom B), mis. 'A-8xxx'
+     atau cukup nomornya, mis. 'A-8'. Huruf besar/kecil & spasi diabaikan.
+   - Rumah di daftar ini tidak muncul di menu "Status bayar rumah" dan tidak
+     dihitung dalam jumlah rumah, sudah/belum bayar, tunggakan, maupun
+     tingkat pembayaran di Laporan saldo.
+   - Data di spreadsheet tidak berubah.
+   ================================================================ */
+const HIDDEN_HOUSES=[
+  'A-8xxx',
+  'A-35',
+  'B-17',
+  'B-50A',
+  'C-25xxx',
+  'D-11A',
+  'E-1',
+  'E-7',
+  'E-9',
+  'E-22',
+  'E-26',
+  'G-20',
+];
+// true = pembayaran dari rumah tersembunyi juga dikeluarkan dari Riwayat iuran,
+// statistik iuran & perhitungan saldo. Biarkan false agar uang yang sudah masuk tetap tercatat di kas.
+const HIDE_PAYMENTS_TOO=false;
+
 const SALDO_AWAL=0;          // saldo kas sebelum catatan pertama (isi jika ada)
 const SALDO_AWAL_SEJAK='';   // opsional, mis. '2025-06' (kosong = bulan catatan pertama)
 const AUTO_REFRESH_MIN=5;   // muat ulang otomatis tiap 5 menit (0 = mati)
@@ -524,16 +550,20 @@ async function getCsv(key){
 async function load(){
   $('syncTxt').textContent='Mengambil data terbaru…';$('reload').disabled=true;
   const [a,b,c]=await Promise.all(['iuran','rumah','kas'].map(getCsv));
-  ALL=toRecords(a.rows);HOUSES=parseHouses(b.rows);KAS=parseKas(c.rows);buildPay();lastLoad=new Date();
+  ALL=toRecords(a.rows);if(HIDE_PAYMENTS_TOO&&HIDDEN_HOUSES.length)ALL=ALL.filter(r=>!isHidden(r.rumah,r.rk.norm));HOUSES=parseHouses(b.rows);KAS=parseKas(c.rows);buildPay();lastLoad=new Date();
   const bad=[a,b,c].filter(x=>x.err);
   $('syncTxt').textContent=bad.length?(bad.every(x=>x.cached)?'Gagal memperbarui — menampilkan salinan tersimpan':'Sebagian data gagal dimuat. Periksa koneksi lalu muat ulang.')
     :`${ALL.length.toLocaleString('id-ID')} iuran · ${HOUSES.length} rumah · ${KAS.length} catatan kas · diperbarui ${lastLoad.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}`;
   $('reload').disabled=false;fillOptions();fillOther();apply();renderOther();
 }
+const hidNorm=x=>String(x||'').toUpperCase().replace(/\s+/g,' ').trim();
+const HID_LABEL=new Set(HIDDEN_HOUSES.map(hidNorm));
+const HID_KEY=new Set(HIDDEN_HOUSES.map(x=>rumahKey(x).norm));
+const isHidden=(label,norm)=>HID_LABEL.has(hidNorm(label))||HID_KEY.has(norm);
 function parseHouses(rows){
   const m=new Map();
   for(const r of rows){const v=String(r[1]??'').trim();if(!v||!/\d/.test(v))continue;const rk=rumahKey(v);if(!m.has(rk.norm))m.set(rk.norm,{label:v,rk})}
-  return [...m.values()].sort(cmpRumah);
+  return [...m.values()].filter(h=>!isHidden(h.label,h.rk.norm)).sort(cmpRumah);
 }
 function parseKas(rows){
   if(!rows.length)return [];
@@ -784,6 +814,11 @@ function barsX(el,items,fmt,attr){
 const kpiHtml=K=>`<div class="kpis">${K.map(k=>`<div class="kpi static"><div class="n"${k[2]?` style="color:${k[2]}"`:''}>${esc(k[0])}</div><div class="l">${esc(k[1])}</div></div>`).join('')}</div>`;
 
 /* ===== STATUS BAYAR RUMAH ===== */
+function unpaidList(hs,title){
+  if(!hs.length)return `<div class="sec ulist"><h3>${esc(title)}</h3><p class="done">Semua rumah sudah membayar.</p></div>`;
+  const g=new Map();for(const h of hs){const a=g.get(h.rk.blok)||[];a.push(h);g.set(h.rk.blok,a)}
+  return `<div class="sec ulist"><h3>${esc(title)} <span class="cnt">${hs.length} rumah</span></h3><div class="ugrid">${[...g].map(([b,a])=>`<div class="urow"><div class="ub">Blok ${esc(b)}<small>${a.length} rumah</small></div><div class="uchips">${a.map(h=>`<button type="button" class="uchip" data-go="${esc(h.rk.norm)}" title="${esc(h.label)}">${esc(h.label.replace(/\s*\(.*\)/,''))}</button>`).join('')}</div></div>`).join('')}</div></div>`;
+}
 let sShow='all';
 const dueMonths=y=>y<TY?12:y===TY?TM+1:0;
 function renderStatus(){
@@ -792,7 +827,7 @@ function renderStatus(){
   let hs=HOUSES.filter(h=>(!blok||h.rk.blok===blok)&&(!q||(h.label+' '+h.rk.norm+' '+(lastName.get(h.rk.norm)||'')).toLowerCase().includes(q)));
   const out=$('sOut');
   if(!HOUSES.length){out.innerHTML='<div class="empty">Daftar nomor rumah belum termuat.</div>';return}
-  const known=new Set(HOUSES.map(h=>h.rk.norm));
+  const known=new Set(HOUSES.map(h=>h.rk.norm));for(const k of HID_KEY)known.add(k);
   if(mv!=='all'){
     const m=+mv,pk=h=>PAY.get(`${h.rk.norm}|${y}|${m}`);
     const all=hs.map(h=>({h,p:pk(h)})),sud=all.filter(x=>x.p),bel=all.filter(x=>!x.p);
@@ -806,7 +841,7 @@ function renderStatus(){
       `<div class="prog" role="img" aria-label="${pct}% rumah sudah bayar"><i style="width:${pct}%"></i></div><p class="muted" style="margin:0 0 12px">${sud.length} dari ${all.length} rumah sudah membayar iuran ${BULAN[m]} ${y}. Klik kotak rumah untuk melihat riwayatnya.</p>`+
       (extra.length?`<div class="warnbox noprint">Ada pembayaran periode ini dari nomor rumah yang tidak ada di daftar induk: <b>${esc(extra.join(', '))}</b>. Periksa penulisan nomor rumahnya.</div>`:'')+
       ([...groups].map(([b,xs])=>{const g=gAll.get(b);return `<div class="blok"><h4>Blok ${esc(b)} <span>${g.s}/${g.n} sudah bayar</span></h4><div class="tiles">${xs.map(x=>`<button type="button" class="tile ${x.p?'ok':'no'}" data-go="${esc(x.h.rk.norm)}" title="${esc(x.h.label)}${x.p?' · '+esc(x.p.nama)+' · '+esc(rp(x.p.t)):' · belum bayar'}">${esc(x.h.label.replace(/\s*\(.*\)/,''))}<small>${x.p?esc(rpK(x.p.t)):'Belum'}</small></button>`).join('')}</div></div>`}).join('')||'<div class="empty">Tidak ada rumah yang cocok.</div>')+
-      `<div class="sec"><h3>Daftar rumah belum bayar (${bel.length})</h3><p>${bel.length?esc(bel.map(x=>x.h.label).join(', ')):'Semua rumah sudah membayar.'}</p></div>`;
+      unpaidList(bel.map(x=>x.h),`Daftar rumah belum bayar ${BULAN[m]} ${y}`);
   }else{
     const due=dueMonths(y);
     $('sTitle').textContent=`Rekap pembayaran iuran per rumah — Tahun ${y}${blok?' · Blok '+blok:''}`;
@@ -897,18 +932,21 @@ function renderLaporan(){
    </div>`;
 }
 
-/* ===== FORM BAYAR (popup) ===== */
+/* ===== FORM BAYAR (tab / jendela baru) ===== */
 const PAY_URL='https://multi-form.my.canva.site/form-bayar-ptp';
-let payLoaded=false,payOpened=false;
-function openPay(){
-  if(!payLoaded){$('payFrame').innerHTML=`<div class="ld">Memuat form pembayaran…</div><iframe src="${PAY_URL}" title="Form pembayaran iuran" allow="camera; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;payLoaded=true}
-  $('payModal').classList.add('on');payOpened=true;document.body.style.overflow='hidden';$('payClose').focus();
+let payOpened=false;
+// Komputer: form dibuka di jendela samping (kanan layar) agar dashboard tetap terlihat.
+// HP/tablet, atau jika jendela diblokir browser: dibuka di tab baru (bawaan link).
+function openPay(e){
+  payOpened=true;
+  if(matchMedia('(min-width:1100px) and (pointer:fine)').matches){
+    const w=Math.min(620,Math.round(screen.availWidth*.42)),h=screen.availHeight;
+    const win=window.open(PAY_URL,'ptp_bayar',`popup=yes,width=${w},height=${h},left=${screen.availWidth-w},top=0`);
+    if(win){e.preventDefault();try{win.focus()}catch(_){}}
+  }
 }
-function closePay(){$('payModal').classList.remove('on');document.body.style.overflow='';if(payOpened){payOpened=false;setTimeout(load,4000)}}
-$('payClose').onclick=closePay;
-$('payReload').onclick=()=>{payLoaded=false;openPay()};
-$('payModal').addEventListener('click',e=>{if(e.target===$('payModal'))closePay()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('payModal').classList.contains('on'))closePay()});
+// Saat warga kembali ke dashboard setelah mengisi form, data dimuat ulang.
+addEventListener('focus',()=>{if(payOpened){payOpened=false;setTimeout(load,3000)}});
 {const hb=document.querySelector('.paybtn');if(hb&&'IntersectionObserver'in window){const io=new IntersectionObserver(es=>$('payFab').classList.toggle('hide',es[0].isIntersecting));io.observe(hb)}else $('payFab').classList.remove('hide')}
 
 /* ===== EVENT ===== */
@@ -926,7 +964,7 @@ document.addEventListener('click',e=>{
   const p=e.target.closest('[data-p]');if(p&&!p.disabled){openPreview(+p.dataset.p);return}
   const g=e.target.closest('[data-pg]');if(g&&!g.disabled){page=+g.dataset.pg;render();$('resInfo').scrollIntoView({block:'start'});return}
   const h=e.target.closest('[data-h]');if(h){goRumah(h.dataset.h);return}
-  if(e.target.closest('[data-pay]')){openPay();return}
+  if(e.target.closest('[data-pay]')){openPay(e);return}
   if(otherClick(e))return;
   if(0){$('fSort').value='rumah';$('vTable').click();apply();$('resInfo').scrollIntoView({block:'start'})}
 });
