@@ -157,7 +157,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:#eef6fb}tr.sel td{backgroun
   .vhead{display:none!important}.kpi .n{font-size:20px!important}.kpi{padding:8px 10px!important}
   .card,.kpis,.blok,.sec{break-inside:avoid}
   .tiles{grid-template-columns:repeat(10,1fr)}.tile{min-height:0;padding:3px 5px;font-size:11px}
-  #v-iuran .filters,#v-iuran .charts{display:none}
+  #v-iuran .filters,#v-iuran .charts,#v-iuran .sortl{display:none!important}
+  #v-iuran .resbar{margin-bottom:6px}
+  .pbtn{display:none!important}
 }
 </style>
 <nav class="menu" aria-label="Menu utama"><div class="wrap">
@@ -312,7 +314,8 @@ table.m td.tot{font-variant-numeric:tabular-nums;font-weight:700}
       <option value="periode">Periode pembayaran terbaru</option>
       <option value="nama">Nama A–Z</option>
       <option value="nomhi">Nominal terbesar</option>
-      <option value="nomlo">Nominal terkecil</option></select></label></div>
+      <option value="nomlo">Nominal terkecil</option></select></label>
+    <button class="pbtn noprint" type="button" data-print="iuran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Unduh / cetak PDF</button></div>
   <div id="tableView"></div>
   <div id="matrixView" hidden></div>
 </div></section>
@@ -327,7 +330,7 @@ table.m td.tot{font-variant-numeric:tabular-nums;font-weight:700}
     <div class="f"><label for="sBlok">Blok</label><select id="sBlok"></select></div>
     <div class="f q"><label for="sQ">Cari nomor rumah / nama</label><input id="sQ" type="search" placeholder="mis. B-12" autocomplete="off"></div>
     <div class="f" style="flex:0 0 auto"><label>Tampilkan</label><div class="seg" id="sShow"><button type="button" data-s="all" aria-pressed="true">Semua</button><button type="button" data-s="sudah" aria-pressed="false">Sudah</button><button type="button" data-s="belum" aria-pressed="false">Belum</button></div></div>
-    <button class="pbtn" type="button" data-print="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Cetak / simpan PDF</button>
+    <button class="pbtn" type="button" data-print="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Unduh / cetak PDF</button>
   </div>
   <div class="phead"><img alt=""><div><b>Paguyuban Perumahan Telagawaru Permai</b><div class="pt" id="sTitle"></div><small class="pdate"></small></div></div>
   <div id="sOut"></div>
@@ -342,7 +345,7 @@ table.m td.tot{font-variant-numeric:tabular-nums;font-weight:700}
     <div class="f"><label for="eJenis">Jenis</label><select id="eJenis"><option value="">Semua</option><option value="Keluar">Pengeluaran</option><option value="Masuk">Pemasukan lain</option></select></div>
     <div class="f q"><label for="eQ">Cari uraian</label><input id="eQ" type="search" placeholder="mis. keamanan, sampah" autocomplete="off"></div>
     <button class="ghost" type="button" id="eReset">Reset</button>
-    <button class="pbtn" type="button" data-print="kas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Cetak / simpan PDF</button>
+    <button class="pbtn" type="button" data-print="kas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Unduh / cetak PDF</button>
   </div>
   <div class="phead"><img alt=""><div><b>Paguyuban Perumahan Telagawaru Permai</b><div class="pt" id="eTitle"></div><small class="pdate"></small></div></div>
   <div id="eOut"></div>
@@ -354,7 +357,7 @@ table.m td.tot{font-variant-numeric:tabular-nums;font-weight:700}
   <div class="toolbar noprint">
     <div class="f"><label for="lTahun">Laporan tahun</label><select id="lTahun"></select></div>
     <div class="f" style="flex:2 1 260px"><label for="lBasis">Iuran dibukukan menurut</label><select id="lBasis"><option value="ts">Tanggal uang diterima (timestamp)</option><option value="periode">Bulan/tahun periode iuran</option></select></div>
-    <button class="pbtn" type="button" data-print="laporan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Cetak / simpan PDF</button>
+    <button class="pbtn" type="button" data-print="laporan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Unduh / cetak PDF</button>
   </div>
   <div class="phead"><img alt=""><div><b>Paguyuban Perumahan Telagawaru Permai</b><div class="pt" id="lTitle"></div><small class="pdate"></small></div></div>
   <div id="lOut"></div>
@@ -471,6 +474,7 @@ table.m td.h{box-shadow:2px 0 0 var(--line)}
 .kpis{background:var(--panel)!important;gap:0!important}
 .kpi{box-shadow:inset -1px -1px 0 var(--line)}
 .pbtn{white-space:nowrap}
+.resbar .pbtn{min-height:44px;padding:8px 16px}
 @media print{.swipe{display:none!important}table.t.fix td:first-child,table.m td.h{position:static}}
 </style>
 <style>
@@ -554,7 +558,7 @@ function rumahKey(r){const s=String(r||'').trim().toUpperCase();const m=s.match(
 const cmpRumah=(a,b)=>a.rk.blok.localeCompare(b.rk.blok)||a.rk.n-b.rk.n||a.rk.suf.localeCompare(b.rk.suf);
 const stCls=s=>{s=s.toUpperCase();return s==='LUNAS'?'ok':s?(s.includes('SUDAH')||s.includes('PROSES')||s.includes('BELUM')?'warn':'oth'):'oth'};
 
-let ALL=[],ALLRAW=[],VIEW=[],page=1,mode='table',lastLoad=null,timer=null;
+let printAll=false,ALL=[],ALLRAW=[],VIEW=[],page=1,mode='table',lastLoad=null,timer=null;
 
 /* ===== MUAT DATA ===== */
 let HOUSES=[],KAS=[],PAY=new Map();
@@ -721,8 +725,9 @@ function render(){
   if(mode==='matrix'){renderMatrix();return}
   $('resNote').textContent=$('fSort').value==='rumah'?'Dikelompokkan per nomor rumah, urut tahun & bulan pembayaran':'';
   if(!VIEW.length){$('tableView').innerHTML='<div class="empty">Tidak ada data yang cocok. Coba longgarkan filter.</div>';return}
-  const pages=Math.ceil(VIEW.length/PER_PAGE);page=Math.min(page,pages);
-  const s=(page-1)*PER_PAGE,slice=VIEW.slice(s,s+PER_PAGE),grp=$('fSort').value==='rumah';
+  const PP=printAll?Math.max(1,VIEW.length):PER_PAGE;
+  const pages=Math.ceil(VIEW.length/PP);page=Math.min(page,pages);
+  const s=(page-1)*PP,slice=VIEW.slice(s,s+PP),grp=$('fSort').value==='rumah';
   const sums=new Map();if(grp)for(const r of VIEW){const g=sums.get(r.rk.norm)||{n:0,t:0};g.n++;g.t+=r.nominal;sums.set(r.rk.norm,g)}
   let prev=null,html='';
   slice.forEach((r,j)=>{
@@ -801,8 +806,13 @@ function goRumah(norm){
 const today=new Date(),TY=today.getFullYear(),TM=today.getMonth();
 const pdate=()=>{const t='Dicetak '+new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'});document.querySelectorAll('.pdate').forEach(e=>e.textContent=t)};
 function doPrint(v){
-  if(v==='iuran')$('iTitle').textContent='Riwayat pembayaran iuran warga';
-  pdate();setTimeout(()=>window.print(),50);
+  if(v==='iuran'){
+    const f=[...document.querySelectorAll('#chips .chip')].map(c=>c.textContent.replace('×','').trim());
+    $('iTitle').textContent='Riwayat pembayaran iuran warga'+(f.length?' — '+f.join(' · '):' — semua data')+` (${VIEW.length} transaksi)`;
+    printAll=true;render();   // cetak semua baris hasil filter, bukan hanya halaman yang tampil
+  }
+  pdate();
+  setTimeout(()=>{window.print();if(printAll){printAll=false;render()}},60);
 }
 function otherClick(e){
   const pr=e.target.closest('[data-print]');if(pr){doPrint(pr.dataset.print);return true}
