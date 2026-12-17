@@ -533,7 +533,12 @@ const HIDDEN_HOUSES=[
 // Ubah ke false bila pembayaran rumah tersembunyi juga tidak ingin dihitung di saldo.
 const HIDDEN_COUNT_IN_SALDO=true;
 
-const SALDO_AWAL=0;          // saldo kas sebelum catatan pertama (isi jika ada)
+const SALDO_AWAL=0;          // saldo kas sebelum catatan pertama (dipakai hanya jika SALDO_PATOKAN kosong)
+// Saldo patokan dari catatan bendahara. Saldo bulan-bulan lain dihitung maju/mundur dari angka ini.
+//   posisi 'akhir' = saldo per 31 Desember tahun tsb (= saldo awal 1 Januari tahun berikutnya)
+//   posisi 'awal'  = saldo per 1 Januari tahun tsb
+// Kosongkan (null) untuk kembali menghitung dari SALDO_AWAL.
+const SALDO_PATOKAN={tahun:2025,posisi:'akhir',nilai:17117750};
 const SALDO_AWAL_SEJAK='';   // opsional, mis. '2025-06' (kosong = bulan catatan pertama)
 const AUTO_REFRESH_MIN=5;   // muat ulang otomatis tiap 5 menit (0 = mati)
 const PER_PAGE=60;
@@ -927,6 +932,12 @@ function ledger(basis){
   const last=Math.max(keys[keys.length-1],TY*12+TM);
   let bal=SALDO_AWAL;const S=new Map();
   for(let k=first;k<=last;k++){const o=L.get(k)||{iuran:0,lain:0,keluar:0,ni:0};const open=bal;bal=open+o.iuran+o.lain-o.keluar;S.set(k,{...o,open,close:bal})}
+  if(SALDO_PATOKAN&&SALDO_PATOKAN.tahun){
+    const P=SALDO_PATOKAN,y=+P.tahun;let cur=null;
+    if(P.posisi==='awal'){const k=Math.max(first,y*12);cur=S.get(k)?.open;}
+    else{const k=Math.min(last,y*12+11);cur=S.get(k)?.close;if(k<y*12+11&&cur==null)cur=bal}
+    if(cur!=null){const off=P.nilai-cur;for(const o of S.values()){o.open+=off;o.close+=off}}
+  }
   return {S,first,last};
 }
 const neg=v=>v<0?' neg':'';
@@ -955,7 +966,7 @@ function renderLaporan(){
       <p class="noprint" style="margin:10px 0 0"><button class="ghost" type="button" data-kasgo="${Y}|${selMonth}">Buka di menu Pengeluaran</button> <button class="ghost" type="button" data-stgo="${Y}|${selMonth}">Cek status bayar rumah bulan ini</button></p></div>`}}
   out.innerHTML=
    `<div class="sec noprint"><h3>Rekap saldo per tahun</h3><p class="swipe">Geser tabel ke samping untuk melihat semua kolom →</p><div class="scroll"><table class="t fix"><thead><tr><th>Tahun</th><th style="text-align:right">Saldo awal</th><th style="text-align:right">Iuran warga</th><th style="text-align:right">Pemasukan lain</th><th style="text-align:right">Pengeluaran</th><th style="text-align:right">Saldo akhir</th></tr></thead><tbody>${[...years].map(([y,a])=>`<tr class="click${y===Y?' sel':''}" data-ly="${y}"><td><b>${y}</b></td><td class="num${neg(a.open)}">${esc(rp(a.open))}</td><td class="num">${esc(rp(a.iuran))}</td><td class="num">${esc(rp(a.lain))}</td><td class="num">${esc(rp(a.keluar))}</td><td class="num${neg(a.close)}"><b>${esc(rp(a.close))}</b></td></tr>`).join('')}</tbody></table></div>
-    <p class="muted">Saldo kas saat ini (s.d. ${BULAN[TM]} ${TY}): <b class="${neg(cur?.close||0)}">${esc(rp(cur?.close||0))}</b>${SALDO_AWAL?'':' · dihitung dari saldo awal Rp 0 sejak '+BSHORT[first%12]+' '+Math.floor(first/12)}.</p></div>
+    <p class="muted">Saldo kas saat ini (s.d. ${BULAN[TM]} ${TY}): <b class="${neg(cur?.close||0)}">${esc(rp(cur?.close||0))}</b>${SALDO_PATOKAN?` · saldo ${SALDO_PATOKAN.posisi==='awal'?'awal 1 Januari':'akhir 31 Desember'} ${SALDO_PATOKAN.tahun} ditetapkan ${esc(rp(SALDO_PATOKAN.nilai))} sesuai catatan bendahara`:(SALDO_AWAL?'':' · dihitung dari saldo awal Rp 0 sejak '+BSHORT[first%12]+' '+Math.floor(first/12))}.</p></div>
    <div id="lAnnual" style="scroll-margin-top:70px">
     <div class="sec"><h3 class="noprint">Laporan tahunan ${Y}</h3>${kpiHtml([[rp(yr.open),'Saldo awal 1 Jan '+Y],[rp(yr.iuran+yr.lain),'Total pemasukan','var(--ok)'],[rp(yr.keluar),'Total pengeluaran','var(--acc)'],[rp(yr.close),'Saldo akhir '+Y,yr.close<0?'#c0392b':'']])}</div>
     <div class="sec"><h3>Arus kas bulanan ${Y}</h3><p class="swipe">Geser tabel ke samping untuk melihat semua kolom →</p><div class="scroll"><table class="t fix"><thead><tr><th>Bulan</th><th style="text-align:right">Saldo awal</th><th style="text-align:right">Iuran warga</th><th style="text-align:right">Pemasukan lain</th><th style="text-align:right">Pengeluaran</th><th style="text-align:right">Selisih</th><th style="text-align:right">Saldo akhir</th></tr></thead><tbody>${months.map(x=>x.o?`<tr class="click${selMonth===x.i?' sel':''}" data-lm="${x.i}"><td><b>${BULAN[x.i]}</b></td><td class="num${neg(x.o.open)}">${esc(rp(x.o.open))}</td><td class="num">${esc(rp(x.o.iuran))}</td><td class="num">${esc(rp(x.o.lain))}</td><td class="num">${esc(rp(x.o.keluar))}</td><td class="num${neg(x.o.iuran+x.o.lain-x.o.keluar)}">${esc(rp(x.o.iuran+x.o.lain-x.o.keluar))}</td><td class="num${neg(x.o.close)}"><b>${esc(rp(x.o.close))}</b></td></tr>`:`<tr><td>${BULAN[x.i]}</td><td colspan="6" class="muted">Belum ada catatan</td></tr>`).join('')}</tbody><tfoot><tr><td>Total ${Y}</td><td class="num">${esc(rp(yr.open))}</td><td class="num">${esc(rp(yr.iuran))}</td><td class="num">${esc(rp(yr.lain))}</td><td class="num">${esc(rp(yr.keluar))}</td><td class="num${neg(yr.iuran+yr.lain-yr.keluar)}">${esc(rp(yr.iuran+yr.lain-yr.keluar))}</td><td class="num${neg(yr.close)}">${esc(rp(yr.close))}</td></tr></tfoot></table></div>${det}</div>
