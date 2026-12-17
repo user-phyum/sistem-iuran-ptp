@@ -473,6 +473,23 @@ table.m td.h{box-shadow:2px 0 0 var(--line)}
 .pbtn{white-space:nowrap}
 @media print{.swipe{display:none!important}table.t.fix td:first-child,table.m td.h{position:static}}
 </style>
+<style>
+/* Menu utama: tombol abu-abu muda (light mode) */
+nav.menu .wrap{gap:8px!important;padding-block:8px!important}
+nav.menu a{background:#eef0f2;border:1px solid #dde1e5;color:var(--ink)}
+nav.menu a:hover{background:#e3e7ea;border-color:#cfd5da}
+nav.menu a[aria-current=page]{background:var(--blue);border-color:var(--blue);color:#fff}
+/* Tabel riwayat: lebih ringkas, kode dalam satu baris */
+@media(min-width:701px){
+  table.t.riw{font-size:13px}
+  table.t.riw th{font-size:12px;padding:9px 7px}
+  table.t.riw td{padding:8px 7px;vertical-align:middle}
+  table.t.riw td.nw{white-space:nowrap;overflow-wrap:normal}
+  table.t.riw td.kb{font-size:12px;letter-spacing:-.1px}
+  table.t.riw .st{font-size:11px;padding:2px 7px}
+  table.t.riw .lnk.view{min-height:34px;padding:5px 10px;font-size:12.5px;white-space:nowrap}
+}
+</style>
 <a class="payfab hide" id="payFab" href="https://multi-form.my.canva.site/form-bayar-ptp" target="_blank" rel="noopener" data-pay aria-label="Bayar iuran (buka di tab baru)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Bayar iuran</a>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script>
@@ -711,10 +728,10 @@ function render(){
   slice.forEach((r,j)=>{
     const i=s+j;
     if(grp&&r.rk.norm!==prev){const g=sums.get(r.rk.norm);html+=`<tr><td class="grp" colspan="12" data-l="">Rumah ${esc(r.rk.norm)}<span>${g.n} transaksi · ${esc(rp(g.t))}</span></td></tr>`;prev=r.rk.norm}
-    html+=`<tr><td class="mono">${esc(fmtTs(r.ts)||r.tsRaw)}</td><td class="mono">${esc(r.kode)}</td><td>${esc(r.nama)}</td><td><strong>${esc(r.rumah)}</strong></td><td>${esc(r.bulan)}</td><td>${esc(r.tahun||'')}</td><td>${esc(r.jenis)}</td><td class="num">${esc(rp(r.nominal))}</td><td class="mono">${esc(r.kodeByr)}</td><td>${r.status?`<span class="st ${stCls(r.status)}">${esc(r.status)}</span>`:''}</td><td>${fileBtns(r,i)}</td><td>${esc(r.ket)}</td></tr>`;
+    html+=`<tr><td class="mono nw">${esc(fmtTs(r.ts)||r.tsRaw)}</td><td class="mono nw">${esc(r.kode)}</td><td>${esc(r.nama)}</td><td><strong>${esc(r.rumah)}</strong></td><td>${esc(r.bulan)}</td><td>${esc(r.tahun||'')}</td><td>${esc(r.jenis)}</td><td class="num">${esc(rp(r.nominal))}</td><td class="mono nw kb">${esc(r.kodeByr)}</td><td>${r.status?`<span class="st ${stCls(r.status)}">${esc(r.status)}</span>`:''}</td><td>${fileBtns(r,i)}</td><td>${esc(r.ket)}</td></tr>`;
   });
   const pg=pages>1?`<div class="pager"><button class="ghost" type="button" data-pg="${page-1}" ${page<2?'disabled':''}>‹ Sebelumnya</button><span class="muted">Halaman ${page} dari ${pages}</span><button class="ghost" type="button" data-pg="${page+1}" ${page>=pages?'disabled':''}>Berikutnya ›</button></div>`:'';
-  $('tableView').innerHTML=`<div class="scroll"><table class="t stack"><thead><tr><th>Timestamp</th><th>Kode transaksi</th><th>Nama</th><th>No. rumah</th><th>Bulan</th><th>Tahun</th><th>Jenis</th><th style="text-align:right">Nominal</th><th>Kode bayar</th><th>Status</th><th>Bukti &amp; kuitansi</th><th>Keterangan</th></tr></thead><tbody>${html}</tbody></table></div>${pg}`;
+  $('tableView').innerHTML=`<div class="scroll"><table class="t stack riw"><thead><tr><th>Timestamp</th><th>Kode transaksi</th><th>Nama</th><th>No. rumah</th><th>Bulan</th><th>Tahun</th><th>Jenis</th><th style="text-align:right">Nominal</th><th>Kode bayar</th><th>Status</th><th>Bukti &amp; kuitansi</th><th>Keterangan</th></tr></thead><tbody>${html}</tbody></table></div>${pg}`;
 }
 
 /* ===== MATRIKS ===== */
