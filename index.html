@@ -371,7 +371,7 @@ table.m td.tot{font-variant-numeric:tabular-nums;font-weight:700}
   <div class="vhead"><h2>Laporan saldo kas</h2><p>Saldo = saldo awal + iuran warga + pemasukan lain − pengeluaran. Klik baris bulan untuk melihat rinciannya; klik baris tahun untuk membuka laporan tahunannya.</p></div>
   <div class="toolbar noprint">
     <div class="f"><label for="lTahun">Laporan tahun</label><select id="lTahun"></select></div>
-    <div class="f" style="flex:2 1 260px"><label for="lBasis">Iuran dibukukan menurut</label><select id="lBasis"><option value="ts">Tanggal uang diterima (timestamp)</option><option value="periode">Bulan/tahun periode iuran</option></select></div>
+    <div class="f" style="flex:2 1 260px"><label for="lBasis">Iuran dibukukan menurut</label><select id="lBasis" autocomplete="off"><option value="periode" selected>Bulan/tahun periode iuran (kolom I &amp; K)</option><option value="ts">Tanggal uang diterima (timestamp)</option></select></div>
     <button class="pbtn" type="button" data-print="laporan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Unduh / cetak PDF</button>
   </div>
   <div class="phead"><img alt=""><div><b>Paguyuban Perumahan Telagawaru Permai</b><div class="pt" id="lTitle"></div><small class="pdate"></small></div></div>
@@ -621,10 +621,16 @@ function parseHouses(rows){
   for(const r of rows){const v=String(r[1]??'').trim();if(!v||!/\d/.test(v))continue;const rk=rumahKey(v);if(!m.has(rk.norm))m.set(rk.norm,{label:v,rk})}
   return [...m.values()].filter(h=>!isHidden(h.label,h.rk.norm)).sort(cmpRumah);
 }
+// Bulan paling awal yang ada di data: dari tanggal kas, timestamp iuran, dan periode iuran (kolom I & K)
+function firstPeriodKey(extra){
+  const ks=[];for(const r of ALLRAW){if(r.tahun&&r.mi>=0)ks.push(r.tahun*12+r.mi);if(r.ts)ks.push(r.ts.getFullYear()*12+r.ts.getMonth())}
+  for(const r of (extra||KAS))ks.push(r.y*12+r.m);
+  return ks.length?Math.min(...ks):null;
+}
 function addKasManual(list){
   if(!KAS_MANUAL.length)return list;
-  const ds=[...list.map(r=>r.d),...ALLRAW.map(r=>r.ts).filter(Boolean)];
-  const first=ds.length?new Date(Math.min(...ds.map(d=>+d))):new Date();
+  const fk=firstPeriodKey(list);
+  const first=fk!=null?new Date(Math.floor(fk/12),fk%12,1):new Date();
   for(const m of KAS_MANUAL){
     let d=m.tanggal?new Date(m.tanggal+'T00:00:00'):new Date(first.getFullYear(),first.getMonth(),1);
     if(isNaN(d))continue;
@@ -975,7 +981,7 @@ function ledger(basis){
   for(const r of SALDO_SRC()){let k=null;if(basis==='ts'){if(r.ts)k=r.ts.getFullYear()*12+r.ts.getMonth()}else if(r.tahun&&r.mi>=0)k=r.tahun*12+r.mi;if(k!=null)add(k,'iuran',r.nominal)}
   for(const r of KAS)add(r.y*12+r.m,r.jenis==='Masuk'?'lain':'keluar',r.n);
   const keys=[...L.keys()].sort((a,b)=>a-b);if(!keys.length)return {L,first:null,last:null};
-  let first=keys[0];if(SALDO_AWAL_SEJAK){const [yy,mm]=SALDO_AWAL_SEJAK.split('-').map(Number);if(yy&&mm)first=Math.min(first,yy*12+mm-1)}
+  let first=Math.min(keys[0],...[firstPeriodKey()].filter(k=>k!=null));if(SALDO_AWAL_SEJAK){const [yy,mm]=SALDO_AWAL_SEJAK.split('-').map(Number);if(yy&&mm)first=Math.min(first,yy*12+mm-1)}
   const last=Math.max(keys[keys.length-1],TY*12+TM);
   let bal=SALDO_AWAL;const S=new Map();
   for(let k=first;k<=last;k++){const o=L.get(k)||{iuran:0,lain:0,keluar:0,ni:0};const open=bal;bal=open+o.iuran+o.lain-o.keluar;S.set(k,{...o,open,close:bal})}
