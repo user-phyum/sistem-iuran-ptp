@@ -340,8 +340,8 @@ table.m td.tot{font-variant-numeric:tabular-nums;font-weight:700}
 <div class="view" id="v-status"><div class="wrap">
   <div class="vhead"><h2>Status bayar per rumah</h2><p>Cek rumah mana yang sudah dan belum membayar iuran pada bulan tertentu, atau lihat rekap setahun penuh. Daftar rumah diambil dari data induk nomor rumah.</p></div>
   <div class="toolbar noprint">
-    <div class="f"><label for="sTahun">Tahun</label><select id="sTahun"></select></div>
-    <div class="f"><label for="sBulan">Bulan</label><select id="sBulan"></select></div>
+    <div class="f"><label for="sTahun">Tahun</label><select id="sTahun" autocomplete="off"></select></div>
+    <div class="f"><label for="sBulan">Bulan</label><select id="sBulan" autocomplete="off"></select></div>
     <div class="f"><label for="sBlok">Blok</label><select id="sBlok"></select></div>
     <div class="f q"><label for="sQ">Cari nomor rumah / nama</label><input id="sQ" type="search" placeholder="mis. B-12" autocomplete="off"></div>
     <div class="f" style="flex:0 0 auto"><label>Tampilkan</label><div class="seg" id="sShow"><button type="button" data-s="all" aria-pressed="true">Semua</button><button type="button" data-s="sudah" aria-pressed="false">Sudah</button><button type="button" data-s="belum" aria-pressed="false">Belum</button></div></div>
@@ -558,7 +558,7 @@ const SALDO_AWAL_SEJAK='';   // opsional, mis. '2025-06' (kosong = bulan catatan
 const AUTO_REFRESH_MIN=5;   // muat ulang otomatis tiap 5 menit (0 = mati)
 const PER_PAGE=60;
 // Kolom dicari dari judul header; jika tidak ketemu, pakai huruf kolom.
-// cekR & cekAB = kotak centang kolom R dan AB: hanya baris yang KEDUANYA tercentang yang ditampilkan.
+// cekR = kotak centang kolom R: hanya baris yang kolom R-nya tercentang yang ditampilkan (kolom AB tidak lagi jadi syarat).
 const COLS={ts:['Timestamp','A'],kode:['Kode Trans','B'],nama:['Nama Pembayar','G'],rumah:['Nomor Rumah','H'],bulan:['Pembayaran Bulan','I'],tahun:['Pembayaran Tahun','K'],bukti:['Bukti Pembayaran','M'],jenis:['Jenis','O'],nominal:['Nominal-Valid','Q'],cekR:['Status','R'],kodeByr:['Kode BYR','U'],status:['Stat-Kuitansi','V'],cekAB:['KIRIM','AB'],kw:['KUITANSI','AC'],ket:['Keterangan','AD']};
 const isChecked=v=>/^(true|benar|1|ya|yes|y|x|✓|✔|☑)$/i.test(String(v||'').trim());
 
@@ -640,7 +640,7 @@ function toRecords(rows){
   for(let r=h+1;r<rows.length;r++){
     const row=rows[r],g=k=>String(row[ix[k]]??'').trim();
     if(!g('ts')&&!g('nama')&&!g('rumah'))continue;
-    if(!isChecked(g('cekR'))||!isChecked(g('cekAB')))continue;
+    if(!isChecked(g('cekR')))continue;
     const d=parseTs(g('ts')),mi=monthIdx(g('bulan')),th=parseInt(g('tahun'),10)||0;
     const rk=rumahKey(g('rumah'));
     out.push({row:r+1,ts:d,tsRaw:g('ts'),kode:g('kode'),nama:g('nama'),rumah:g('rumah'),rk,bulan:g('bulan'),mi,tahun:th,bukti:g('bukti'),jenis:g('jenis'),nominal:num(g('nominal')),kodeByr:g('kodeByr'),status:g('status').toUpperCase(),kw:g('kw'),ket:g('ket')});
@@ -812,7 +812,8 @@ function initViews(){
   const logo=document.querySelector('.brand img')?.src;
   document.querySelectorAll('.phead img').forEach(i=>{if(logo)i.src=logo});
   addEventListener('hashchange',()=>{showView();scrollTo(0,0)});showView();
-  for(const id of ['sTahun','sBulan','sBlok'])$(id).addEventListener('change',renderStatus);
+  for(const id of ['sTahun','sBulan'])$(id).addEventListener('change',()=>{sUserPicked=true;renderStatus()});
+  $('sBlok').addEventListener('change',renderStatus);
   $('sQ').addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(renderStatus,200)});
   for(const id of ['eTahun','eBulan','eJenis'])$(id).addEventListener('change',renderKas);
   $('eQ').addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(renderKas,200)});
@@ -825,7 +826,11 @@ function goRumah(norm){
   $('fRumah').value=norm;$('fSort').value='rumah';$('vTable').click();apply();
   setTimeout(()=>$('res').scrollIntoView({block:'start'}),50);
 }
-const today=new Date(),TY=today.getFullYear(),TM=today.getMonth();
+// Tahun & bulan berjalan, diperbarui otomatis (mis. saat masuk Januari 2027)
+let TY=new Date().getFullYear(),TM=new Date().getMonth();
+let sPeriod=null;      // periode bawaan terakhir yang dipasang di filter Status bayar
+let sUserPicked=false; // true jika pengguna memilih tahun/bulan sendiri
+function refreshNow(){const d=new Date();TY=d.getFullYear();TM=d.getMonth()}
 const pdate=()=>{const t='Dicetak '+new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'});document.querySelectorAll('.pdate').forEach(e=>e.textContent=t)};
 function doPrint(v){
   if(v==='iuran'){
@@ -844,16 +849,25 @@ function otherClick(e){
   const ep=e.target.closest('[data-ep]');if(ep){$('eQ').value=$('eQ').value===ep.dataset.ep?'':ep.dataset.ep;renderKas();return true}
   const ek=e.target.closest('[data-ek]');if(ek){const r=KASV[+ek.dataset.ek];if(r)openDoc(r.nama,`${r.d.toLocaleDateString('id-ID',{dateStyle:'long'})} · ${r.jenis==='Masuk'?'Pemasukan':'Pengeluaran'} ${rp(r.n)}`,null,r.kw,'','Kuitansi / bukti');return true}
   const kg=e.target.closest('[data-kasgo]');if(kg){const [y,m]=kg.dataset.kasgo.split('|');$('eTahun').value=y;$('eBulan').value=m;$('eJenis').value='';$('eQ').value='';renderKas();location.hash='#kas';return true}
-  const sg=e.target.closest('[data-stgo]');if(sg){const [y,m]=sg.dataset.stgo.split('|');$('sTahun').value=y;$('sBulan').value=m;renderStatus();location.hash='#status';return true}
+  const sg=e.target.closest('[data-stgo]');if(sg){const [y,m]=sg.dataset.stgo.split('|');$('sTahun').value=y;$('sBulan').value=m;sUserPicked=true;renderStatus();location.hash='#status';return true}
   const ly=e.target.closest('[data-ly]');if(ly){$('lTahun').value=ly.dataset.ly;selMonth=null;renderLaporan();$('lAnnual').scrollIntoView({block:'start',behavior:'smooth'});return true}
   const lm=e.target.closest('[data-lm]');if(lm){selMonth=selMonth===+lm.dataset.lm?null:+lm.dataset.lm;renderLaporan();if(selMonth!=null)setTimeout(()=>$('lDetail')?.scrollIntoView({block:'nearest',behavior:'smooth'}),30);return true}
   return false;
 }
 function opts(id,vals,label,keep){const el=$(id),cur=el.value;el.innerHTML=(label!=null?`<option value="">${label}</option>`:'')+vals.map(v=>`<option value="${esc(v[0])}">${esc(v[1])}</option>`).join('');if(keep&&vals.some(v=>String(v[0])===cur))el.value=cur;else if(keep!==undefined&&typeof keep!=='boolean')el.value=keep}
 function fillOther(){
+  // Filter Status bayar selalu dibuka pada tahun & bulan saat ini (mis. Desember 2026,
+  // lalu otomatis Januari 2027). Bila bulan berganti saat halaman masih terbuka,
+  // filter ikut berpindah ke bulan baru.
+  refreshNow();
+  const nowKey=TY*12+TM;if(sPeriod!==null&&sPeriod!==nowKey)sUserPicked=false;
   const py=[...new Set([...ALL.map(r=>r.tahun).filter(Boolean),TY])].sort((a,b)=>b-a);
-  const st=$('sTahun').value;opts('sTahun',py.map(y=>[y,y]),null);$('sTahun').value=st&&py.includes(+st)?st:(py.includes(TY)?TY:py[0]);
-  const sb=$('sBulan').value;opts('sBulan',[['all','Rekap 1 tahun (Jan–Des)'],...BULAN.map((b,i)=>[i,b])],null);$('sBulan').value=sb||String(TM);
+  const st=$('sTahun').value,sb=$('sBulan').value;
+  opts('sTahun',py.map(y=>[y,y]),null);
+  opts('sBulan',[['all','Rekap 1 tahun (Jan–Des)'],...BULAN.map((b,i)=>[i,b])],null);
+  if(!sUserPicked){$('sTahun').value=String(TY);$('sBulan').value=String(TM)}
+  else{$('sTahun').value=py.includes(+st)?st:String(TY);$('sBulan').value=sb!==''?sb:String(TM)}
+  sPeriod=nowKey;
   opts('sBlok',[...new Set(HOUSES.map(h=>h.rk.blok))].sort().map(b=>[b,'Blok '+b]),'Semua blok',true);
   const ky=[...new Set(KAS.map(r=>r.y))].sort((a,b)=>b-a);
   opts('eTahun',ky.map(y=>[y,y]),'Semua tahun',true);opts('eBulan',BULAN.map((b,i)=>[i,b]),'Semua bulan',true);
