@@ -553,7 +553,14 @@ const SALDO_AWAL=0;          // saldo kas sebelum catatan pertama (dipakai hanya
 //   posisi 'akhir' = saldo per 31 Desember tahun tsb (= saldo awal 1 Januari tahun berikutnya)
 //   posisi 'awal'  = saldo per 1 Januari tahun tsb
 // Kosongkan (null) untuk kembali menghitung dari SALDO_AWAL.
-const SALDO_PATOKAN={tahun:2025,posisi:'akhir',nilai:17117750};   // saldo 2025 dari bendahara lama
+const SALDO_PATOKAN=null;   // tidak dipakai
+
+/* Catatan kas tambahan yang TIDAK ada di spreadsheet (diatur manual di sini).
+   jenis 'Masuk' = pemasukan lain, 'Keluar' = pengeluaran.
+   tanggal format 'YYYY-MM-DD'; kosongkan ('') agar memakai tanggal catatan paling awal. */
+const KAS_MANUAL=[
+  {tanggal:'',uraian:'Saldo dari bendahara lama',nominal:17117750,jenis:'Masuk'},
+];
 const SALDO_AWAL_SEJAK='';   // opsional, mis. '2025-06' (kosong = bulan catatan pertama)
 const AUTO_REFRESH_MIN=5;   // muat ulang otomatis tiap 5 menit (0 = mati)
 const PER_PAGE=60;
@@ -599,7 +606,7 @@ async function getCsv(key){
 async function load(){
   $('syncTxt').textContent='Mengambil data terbaru…';$('reload').disabled=true;
   const [a,b,c]=await Promise.all(['iuran','rumah','kas'].map(getCsv));
-  ALLRAW=toRecords(a.rows);ALL=HIDDEN_HOUSES.length?ALLRAW.filter(r=>!isHidden(r.rumah,r.rk.norm)):ALLRAW;HOUSES=parseHouses(b.rows);KAS=parseKas(c.rows);buildPay();lastLoad=new Date();
+  ALLRAW=toRecords(a.rows);ALL=HIDDEN_HOUSES.length?ALLRAW.filter(r=>!isHidden(r.rumah,r.rk.norm)):ALLRAW;HOUSES=parseHouses(b.rows);KAS=addKasManual(parseKas(c.rows));buildPay();lastLoad=new Date();
   const bad=[a,b,c].filter(x=>x.err);
   $('syncTxt').textContent=bad.length?(bad.every(x=>x.cached)?'Gagal memperbarui — menampilkan salinan tersimpan':'Sebagian data gagal dimuat. Periksa koneksi lalu muat ulang.')
     :`${ALL.length.toLocaleString('id-ID')} iuran · ${HOUSES.length} rumah · ${KAS.length} catatan kas · diperbarui ${lastLoad.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}`;
@@ -613,6 +620,17 @@ function parseHouses(rows){
   const m=new Map();
   for(const r of rows){const v=String(r[1]??'').trim();if(!v||!/\d/.test(v))continue;const rk=rumahKey(v);if(!m.has(rk.norm))m.set(rk.norm,{label:v,rk})}
   return [...m.values()].filter(h=>!isHidden(h.label,h.rk.norm)).sort(cmpRumah);
+}
+function addKasManual(list){
+  if(!KAS_MANUAL.length)return list;
+  const ds=[...list.map(r=>r.d),...ALLRAW.map(r=>r.ts).filter(Boolean)];
+  const first=ds.length?new Date(Math.min(...ds.map(d=>+d))):new Date();
+  for(const m of KAS_MANUAL){
+    let d=m.tanggal?new Date(m.tanggal+'T00:00:00'):new Date(first.getFullYear(),first.getMonth(),1);
+    if(isNaN(d))continue;
+    list.push({d,nama:m.uraian||'(tanpa uraian)',n:+m.nominal||0,kw:'',jenis:/masuk/i.test(m.jenis||'')?'Masuk':'Keluar',y:d.getFullYear(),m:d.getMonth(),manual:true});
+  }
+  return list.sort((a,b)=>a.d-b.d);
 }
 function parseKas(rows){
   if(!rows.length)return [];
