@@ -553,7 +553,8 @@ const SALDO_AWAL=0;          // saldo kas sebelum catatan pertama (dipakai hanya
 //   posisi 'akhir' = saldo per 31 Desember tahun tsb (= saldo awal 1 Januari tahun berikutnya)
 //   posisi 'awal'  = saldo per 1 Januari tahun tsb
 // Kosongkan (null) untuk kembali menghitung dari SALDO_AWAL.
-const SALDO_PATOKAN={tahun:2025,posisi:'akhir',nilai:17117750};
+const SALDO_PATOKAN=null;   // tidak dipakai: saldo dihitung murni dari pemasukan − pengeluaran
+// contoh bila suatu saat perlu: {tahun:2025,posisi:'akhir',nilai:0}
 const SALDO_AWAL_SEJAK='';   // opsional, mis. '2025-06' (kosong = bulan catatan pertama)
 const AUTO_REFRESH_MIN=5;   // muat ulang otomatis tiap 5 menit (0 = mati)
 const PER_PAGE=60;
