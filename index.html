@@ -323,9 +323,9 @@ table.m td.tot{font-variant-numeric:tabular-nums;font-weight:700}
 <section class="res" id="res"><div class="wrap">
   <div class="resbar"><div><strong id="resInfo">—</strong> <span class="muted" id="resNote"></span></div>
     <label class="sortl" for="fSort">Urutkan
-    <select id="fSort" class="ghost">
+    <select id="fSort" class="ghost" autocomplete="off">
+      <option value="new" selected>Tanggal input terbaru</option>
       <option value="rumah">Nomor rumah → tahun → bulan</option>
-      <option value="new">Tanggal input terbaru</option>
       <option value="old">Tanggal input terlama</option>
       <option value="periode">Periode pembayaran terbaru</option>
       <option value="nama">Nama A–Z</option>
@@ -758,7 +758,7 @@ function apply(){
   VIEW=ALL.filter(r=>match(r,v));
   const t=r=>r.ts?r.ts.getTime():0,p=r=>r.tahun*12+(r.mi<0?0:r.mi);
   const S={rumah:(a,b)=>cmpRumah(a,b)||p(a)-p(b)||t(a)-t(b),new:(a,b)=>t(b)-t(a),old:(a,b)=>t(a)-t(b),periode:(a,b)=>p(b)-p(a)||cmpRumah(a,b),nama:(a,b)=>a.nama.localeCompare(b.nama,'id')||t(a)-t(b),nomhi:(a,b)=>b.nominal-a.nominal,nomlo:(a,b)=>a.nominal-b.nominal};
-  VIEW.sort(S[v.fSort]||S.rumah);
+  VIEW.sort(S[v.fSort]||S.new);
   page=1;chips(v);stats(v);render();
 }
 const LBL={fQ:'Cari',fBlok:'Blok',fRumah:'Rumah',fNama:'Nama',fBulan:'Bulan',fTahun:'Tahun',fJenis:'Jenis',fStatus:'Status',fKet:'Keterangan',fFile:'File',fFrom:'Dari',fTo:'Sampai',fMin:'Min Rp',fMax:'Maks Rp'};
