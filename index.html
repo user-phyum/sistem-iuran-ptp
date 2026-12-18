@@ -301,6 +301,7 @@ td.grp span{font-weight:400;color:var(--mute);font-size:13px;margin-left:8px}
 .fb{display:inline-flex;gap:6px;flex-wrap:wrap}
 .lnk{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 10px;min-height:36px;font-size:13px;font-weight:600;white-space:nowrap}
 .lnk.k{border-color:var(--acc);color:var(--acc)}
+.ket{display:inline-block;background:#fff6e5;border:1px solid #f3d29a;border-left:3px solid var(--acc);color:#6b4500;border-radius:6px;padding:3px 9px;font-size:12.5px;font-weight:600;line-height:1.35;max-width:16em}
 .lnk.view{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--blue);color:var(--blue);background:#eef6fb;min-height:38px;padding:6px 12px}
 .lnk.view:hover{background:var(--blue);color:#fff}
 .lnk.view svg{width:16px;height:16px;flex:none}
@@ -490,6 +491,7 @@ table.m td.h{box-shadow:2px 0 0 var(--line)}
 .kpi{box-shadow:inset -1px -1px 0 var(--line)}
 .pbtn{white-space:nowrap}
 .resbar .pbtn{min-height:44px;padding:8px 16px}
+@media(min-width:701px){.resbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px}}
 @media print{.swipe{display:none!important}table.t.fix td:first-child,table.m td.h{position:static}}
 </style>
 <style>
@@ -506,10 +508,41 @@ nav.menu a[aria-current=page] i{background:#fff!important;border-color:#fff!impo
   table.t.riw th{font-size:12px;padding:9px 7px}
   table.t.riw td{padding:8px 7px;vertical-align:middle}
   table.t.riw td.nw{white-space:nowrap;overflow-wrap:normal}
+  table.t.riw td.ketc{min-width:9.5em}
   table.t.riw td.kb{font-size:12px;letter-spacing:-.1px}
   table.t.riw .st{font-size:11px;padding:2px 7px}
   table.t.riw .lnk.view{min-height:34px;padding:5px 10px;font-size:12.5px;white-space:nowrap}
 }
+</style>
+<style>
+/* ===== Grafik batang 3D & animasi ===== */
+@keyframes grow3d{from{transform:scaleX(0);opacity:.3}to{transform:scaleX(1);opacity:1}}
+@keyframes shine{0%{left:-40%}60%,100%{left:110%}}
+.bar .t{height:18px!important;overflow:visible!important;border-radius:5px;background:linear-gradient(180deg,#dfe4e8 0%,#f3f5f7 55%,#e9edf0 100%);box-shadow:inset 0 2px 4px rgba(0,0,0,.14),inset 0 -1px 0 rgba(255,255,255,.8)}
+.bar .t i,.g3{position:relative;display:block;height:100%;border-radius:4px;overflow:hidden;transform-origin:left center;
+  animation:grow3d .9s cubic-bezier(.22,.9,.25,1) both;animation-delay:calc(var(--d,0)*55ms);
+  background:linear-gradient(180deg,#7cc6f2 0%,#2196d8 38%,#0070b0 62%,#004f7e 100%)!important;
+  box-shadow:0 3px 0 #003d61,0 6px 10px rgba(0,60,100,.25)}
+.bar .t i::before,.g3::before{content:"";position:absolute;left:3px;right:3px;top:2px;height:32%;border-radius:3px;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.08))}
+.bar .t i::after,.g3::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 3.6s ease-in-out infinite;animation-delay:calc(1s + var(--d,0)*120ms)}
+.bar.hot .t i,.g3.c-acc{background:linear-gradient(180deg,#ffb27a 0%,#ff8a2b 38%,#f26a0a 62%,#b84a00 100%)!important;box-shadow:0 3px 0 #8f3a00,0 6px 10px rgba(150,60,0,.25)}
+.g3.c-ok{background:linear-gradient(180deg,#7fe0b2 0%,#21b874 38%,#0f8a4f 62%,#08603a 100%)!important;box-shadow:0 3px 0 #064a2d,0 6px 10px rgba(0,90,50,.25)}
+.g3.c-blue{background:linear-gradient(180deg,#7cc6f2 0%,#2196d8 38%,#0070b0 62%,#004f7e 100%)!important}
+.bars.dim .bar:not(.on) .t i{opacity:.35;filter:saturate(.4)}
+.bar{transition:transform .15s}
+.bar:hover{transform:translateX(3px)}
+.bar:hover .t i{filter:brightness(1.08)}
+.bar.on .t i{box-shadow:0 3px 0 #8f3a00,0 0 0 2px #fff,0 0 0 4px var(--acc),0 6px 12px rgba(0,0,0,.25)}
+.drow .b span{min-height:14px}
+.drow .b i.g3{height:13px!important;min-width:3px}
+.drow:hover .g3{filter:brightness(1.08)}
+.prog{height:20px!important;box-shadow:inset 0 2px 4px rgba(0,0,0,.18);background:linear-gradient(180deg,#f6c9bd,#fde3dc)!important}
+.prog i{background:linear-gradient(180deg,#7fe0b2 0%,#21b874 38%,#0f8a4f 62%,#08603a 100%)!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);transform-origin:left;animation:grow3d 1.1s cubic-bezier(.22,.9,.25,1) both;position:relative;overflow:hidden}
+.prog i::before{content:"";position:absolute;left:4px;right:4px;top:3px;height:30%;border-radius:3px;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.05))}
+.card{transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 8px 22px rgba(0,0,0,.09);transform:translateY(-2px)}
+@media print{.bar .t i,.g3,.prog i{animation:none!important}.bar .t i::after,.g3::after{display:none}.card:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.bar .t i,.g3,.prog i{animation:none!important}.bar .t i::after,.g3::after{display:none}}
 </style>
 <a class="payfab hide" id="payFab" href="https://multi-form.my.canva.site/form-bayar-ptp" target="_blank" rel="noopener" data-pay aria-label="Bayar iuran (buka di tab baru)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Bayar iuran</a>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -734,7 +767,7 @@ function bars(el,items,fmt){
   const on=items.some(i=>i.on);
   $(el).classList.toggle('dim',on);
   const max=Math.max(1,...items.map(i=>i.n));
-  $(el).innerHTML=items.length?items.map(i=>`<button type="button" class="bar${i.on?' on':''}${i.hot?' hot':''}" data-f="${esc(i.f)}" data-v="${esc(i.v)}" aria-pressed="${i.on}" title="Tampilkan data ${esc(i.l)} saja"><span>${esc(i.l)}</span><span class="t"><i style="width:${(i.n/max*100).toFixed(1)}%"></i></span><span class="v">${esc(fmt(i.n))}</span></button>`).join(''):'<p class="muted">Tidak ada data.</p>';
+  $(el).innerHTML=items.length?items.map((i,k)=>`<button type="button" style="--d:${k}" class="bar${i.on?' on':''}${i.hot?' hot':''}" data-f="${esc(i.f)}" data-v="${esc(i.v)}" aria-pressed="${i.on}" title="Tampilkan data ${esc(i.l)} saja"><span>${esc(i.l)}</span><span class="t"><i style="width:${(i.n/max*100).toFixed(1)}%"></i></span><span class="v">${esc(fmt(i.n))}</span></button>`).join(''):'<p class="muted">Tidak ada data.</p>';
 }
 function stats(v){
   const tot=VIEW.reduce((s,r)=>s+r.nominal,0),houses=new Set(VIEW.map(r=>r.rk.norm)).size;
@@ -761,6 +794,11 @@ function chartClick(f,vv){
 }
 
 /* ===== TABEL ===== */
+function ketHtml(t){
+  t=String(t||'').trim();if(!t)return '';
+  if(/^\(.*\)$/.test(t))t=t.slice(1,-1).trim();   // buang kurung pembungkus
+  return `<span class="ket">${esc(t)}</span>`;
+}
 function fileBtns(r,i){
   const b=driveId(r.bukti)||r.bukti,k=driveId(r.kw)||r.kw;
   return `<button class="lnk view" type="button" data-p="${i}" ${b||k?'':'disabled'} title="Lihat bukti bayar & kuitansi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>Lihat bukti</button>`;
@@ -779,7 +817,7 @@ function render(){
   slice.forEach((r,j)=>{
     const i=s+j;
     if(grp&&r.rk.norm!==prev){const g=sums.get(r.rk.norm);html+=`<tr><td class="grp" colspan="12" data-l="">Rumah ${esc(r.rk.norm)}<span>${g.n} transaksi · ${esc(rp(g.t))}</span></td></tr>`;prev=r.rk.norm}
-    html+=`<tr><td class="mono nw">${esc(fmtTs(r.ts)||r.tsRaw)}</td><td class="mono nw">${esc(r.kode)}</td><td>${esc(r.nama)}</td><td><strong>${esc(r.rumah)}</strong></td><td>${esc(r.bulan)}</td><td>${esc(r.tahun||'')}</td><td>${esc(r.jenis)}</td><td class="num">${esc(rp(r.nominal))}</td><td class="mono nw kb">${esc(r.kodeByr)}</td><td>${r.status?`<span class="st ${stCls(r.status)}">${esc(r.status)}</span>`:''}</td><td>${fileBtns(r,i)}</td><td>${esc(r.ket)}</td></tr>`;
+    html+=`<tr><td class="mono nw">${esc(fmtTs(r.ts)||r.tsRaw)}</td><td class="mono nw">${esc(r.kode)}</td><td>${esc(r.nama)}</td><td><strong>${esc(r.rumah)}</strong></td><td>${esc(r.bulan)}</td><td>${esc(r.tahun||'')}</td><td>${esc(r.jenis)}</td><td class="num">${esc(rp(r.nominal))}</td><td class="mono nw kb">${esc(r.kodeByr)}</td><td>${r.status?`<span class="st ${stCls(r.status)}">${esc(r.status)}</span>`:''}</td><td>${fileBtns(r,i)}</td><td class="ketc">${ketHtml(r.ket)}</td></tr>`;
   });
   const pg=pages>1?`<div class="pager"><button class="ghost" type="button" data-pg="${page-1}" ${page<2?'disabled':''}>‹ Sebelumnya</button><span class="muted">Halaman ${page} dari ${pages}</span><button class="ghost" type="button" data-pg="${page+1}" ${page>=pages?'disabled':''}>Berikutnya ›</button></div>`:'';
   $('tableView').innerHTML=`<div class="scroll"><table class="t stack riw"><thead><tr><th>Timestamp</th><th>Kode transaksi</th><th>Nama</th><th>No. rumah</th><th>Bulan</th><th>Tahun</th><th>Jenis</th><th style="text-align:right">Nominal</th><th>Kode bayar</th><th>Status</th><th>Bukti &amp; kuitansi</th><th>Keterangan</th></tr></thead><tbody>${html}</tbody></table></div>${pg}`;
@@ -835,7 +873,13 @@ function showView(){
 function initViews(){
   const logo=document.querySelector('.brand img')?.src;
   document.querySelectorAll('.phead img').forEach(i=>{if(logo)i.src=logo});
-  addEventListener('hashchange',()=>{showView();scrollTo(0,0)});showView();
+  addEventListener('hashchange',()=>{showView();scrollTo(0,0)});
+  // Setiap kali web dibuka / dimuat ulang / dibuka kembali: mulai dari menu Riwayat iuran, posisi paling atas
+  const goHome=()=>{if(location.hash&&location.hash!=='#iuran')history.replaceState(null,'',location.pathname+location.search+'#iuran');showView();scrollTo(0,0)};
+  try{history.scrollRestoration='manual'}catch(_){}
+  goHome();
+  addEventListener('pageshow',e=>{if(e.persisted)goHome()});
+  addEventListener('load',()=>scrollTo(0,0));
   for(const id of ['sTahun','sBulan'])$(id).addEventListener('change',()=>{sUserPicked=true;renderStatus()});
   $('sBlok').addEventListener('change',renderStatus);
   $('sQ').addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(renderStatus,200)});
@@ -902,7 +946,7 @@ function renderOther(){renderStatus();renderKas();renderLaporan()}
 function barsX(el,items,fmt,attr){
   const on=items.some(i=>i.on),max=Math.max(1,...items.map(i=>i.n));
   $(el).classList.toggle('dim',on);
-  $(el).innerHTML=items.length?items.map(i=>`<button type="button" class="bar${i.on?' on':''}${i.hot?' hot':''}" ${attr}="${esc(i.v)}" aria-pressed="${!!i.on}"><span>${esc(i.l)}</span><span class="t"><i style="width:${(i.n/max*100).toFixed(1)}%"></i></span><span class="v">${esc(fmt(i.n))}</span></button>`).join(''):'<p class="muted">Tidak ada data.</p>';
+  $(el).innerHTML=items.length?items.map((i,k)=>`<button type="button" style="--d:${k}" class="bar${i.on?' on':''}${i.hot?' hot':''}" ${attr}="${esc(i.v)}" aria-pressed="${!!i.on}"><span>${esc(i.l)}</span><span class="t"><i style="width:${(i.n/max*100).toFixed(1)}%"></i></span><span class="v">${esc(fmt(i.n))}</span></button>`).join(''):'<p class="muted">Tidak ada data.</p>';
 }
 const kpiHtml=K=>`<div class="kpis">${K.map(k=>`<div class="kpi static"><div class="n"${k[2]?` style="color:${k[2]}"`:''}>${esc(k[0])}</div><div class="l">${esc(k[1])}</div></div>`).join('')}</div>`;
 
@@ -1024,8 +1068,8 @@ function renderLaporan(){
     <div class="sec"><h3 class="noprint">Laporan tahunan ${Y}</h3>${kpiHtml([[rp(yr.open),'Saldo awal 1 Jan '+Y],[rp(yr.iuran+yr.lain),'Total pemasukan','var(--ok)'],[rp(yr.keluar),'Total pengeluaran','var(--acc)'],[rp(yr.close),'Saldo akhir '+Y,yr.close<0?'#c0392b':'']])}</div>
     <div class="sec"><h3>Arus kas bulanan ${Y}</h3><p class="swipe">Geser tabel ke samping untuk melihat semua kolom →</p><div class="scroll"><table class="t fix"><thead><tr><th>Bulan</th><th style="text-align:right">Saldo awal</th><th style="text-align:right">Iuran warga</th><th style="text-align:right">Pemasukan lain</th><th style="text-align:right">Pengeluaran</th><th style="text-align:right">Selisih</th><th style="text-align:right">Saldo akhir</th></tr></thead><tbody>${months.map(x=>x.o?`<tr class="click${selMonth===x.i?' sel':''}" data-lm="${x.i}"><td><b>${BULAN[x.i]}</b></td><td class="num${neg(x.o.open)}">${esc(rp(x.o.open))}</td><td class="num">${esc(rp(x.o.iuran))}</td><td class="num">${esc(rp(x.o.lain))}</td><td class="num">${esc(rp(x.o.keluar))}</td><td class="num${neg(x.o.iuran+x.o.lain-x.o.keluar)}">${esc(rp(x.o.iuran+x.o.lain-x.o.keluar))}</td><td class="num${neg(x.o.close)}"><b>${esc(rp(x.o.close))}</b></td></tr>`:`<tr><td>${BULAN[x.i]}</td><td colspan="6" class="muted">Belum ada catatan</td></tr>`).join('')}</tbody><tfoot><tr><td>Total ${Y}</td><td class="num">${esc(rp(yr.open))}</td><td class="num">${esc(rp(yr.iuran))}</td><td class="num">${esc(rp(yr.lain))}</td><td class="num">${esc(rp(yr.keluar))}</td><td class="num${neg(yr.iuran+yr.lain-yr.keluar)}">${esc(rp(yr.iuran+yr.lain-yr.keluar))}</td><td class="num${neg(yr.close)}">${esc(rp(yr.close))}</td></tr></tfoot></table></div>${det}</div>
     <div class="two">
-     <div class="card sec"><h3>Pemasukan vs pengeluaran</h3><div class="lg"><span><i style="background:var(--blue)"></i>Masuk</span><span><i style="background:var(--acc)"></i>Keluar</span></div><div class="dual">${months.map(x=>{const o=x.o||{iuran:0,lain:0,keluar:0};const mi=o.iuran+o.lain;return `<div class="drow" data-lm="${x.i}"><b>${BSHORT[x.i]}</b><div class="b"><span><i style="width:${(mi/mx*100).toFixed(1)}%;background:var(--blue)"></i><em>${esc(rpK(mi))}</em></span><span><i style="width:${(o.keluar/mx*100).toFixed(1)}%;background:var(--acc)"></i><em>${esc(rpK(o.keluar))}</em></span></div></div>`}).join('')}</div></div>
-     <div class="card sec"><h3>Rumah yang membayar iuran per bulan</h3><p class="muted" style="margin:0 0 8px">Berdasarkan periode iuran, dari ${HOUSES.length} rumah terdaftar.</p><div class="dual">${comp.map((c,i)=>`<div class="drow" data-lm="${i}"><b>${BSHORT[i]}</b><div class="b"><span><i style="width:${(c/nH*100).toFixed(1)}%;background:var(--ok)"></i><em>${c} rumah · ${Math.round(c/nH*100)}%</em></span></div></div>`).join('')}</div></div>
+     <div class="card sec"><h3>Pemasukan vs pengeluaran</h3><div class="lg"><span><i style="background:var(--blue)"></i>Masuk</span><span><i style="background:var(--acc)"></i>Keluar</span></div><div class="dual">${months.map(x=>{const o=x.o||{iuran:0,lain:0,keluar:0};const mi=o.iuran+o.lain;return `<div class="drow" data-lm="${x.i}"><b>${BSHORT[x.i]}</b><div class="b"><span><i class="g3 c-blue" style="--d:${x.i};width:${(mi/mx*100).toFixed(1)}%"></i><em>${esc(rpK(mi))}</em></span><span><i class="g3 c-acc" style="--d:${x.i};width:${(o.keluar/mx*100).toFixed(1)}%"></i><em>${esc(rpK(o.keluar))}</em></span></div></div>`}).join('')}</div></div>
+     <div class="card sec"><h3>Rumah yang membayar iuran per bulan</h3><p class="muted" style="margin:0 0 8px">Berdasarkan periode iuran, dari ${HOUSES.length} rumah terdaftar.</p><div class="dual">${comp.map((c,i)=>`<div class="drow" data-lm="${i}"><b>${BSHORT[i]}</b><div class="b"><span><i class="g3 c-ok" style="--d:${i};width:${(c/nH*100).toFixed(1)}%"></i><em>${c} rumah · ${Math.round(c/nH*100)}%</em></span></div></div>`).join('')}</div></div>
     </div>
     <div class="sec"><h3>Rincian pos pengeluaran ${Y}</h3><p class="swipe">Geser tabel ke samping untuk melihat semua kolom →</p><div class="scroll"><table class="t fix"><thead><tr><th>Pos / uraian</th><th style="text-align:right">Transaksi</th><th style="text-align:right">Total</th><th style="text-align:right">Porsi</th></tr></thead><tbody>${posArr.map(p=>`<tr><td>${esc(p.l)}</td><td class="num">${p.c}</td><td class="num">${esc(rp(p.n))}</td><td class="num">${tk?(p.n/tk*100).toFixed(1):0}%</td></tr>`).join('')||'<tr><td colspan="4">Tidak ada pengeluaran.</td></tr>'}</tbody><tfoot><tr><td>Total</td><td class="num">${kelY.length}</td><td class="num">${esc(rp(tk))}</td><td class="num">100%</td></tr></tfoot></table></div></div>
     <div class="sign"><div>Mengetahui,<br>Ketua Paguyuban<b>(..............................)</b></div><div>…………………, ${esc(new Date().toLocaleDateString('id-ID',{dateStyle:'long'}))}<br>Bendahara<b>(..............................)</b></div></div>
