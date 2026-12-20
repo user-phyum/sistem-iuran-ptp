@@ -84,7 +84,7 @@ nav.menu a{flex:none;display:inline-flex;align-items:center;gap:8px;padding:10px
 nav.menu a:hover{background:#eef6fb}
 nav.menu a[aria-current=page]{background:var(--blue);color:#fff}
 nav.menu a i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc)}
-nav.menu a:nth-child(2) i{background:var(--teal)}nav.menu a:nth-child(3) i{background:var(--yel)}nav.menu a:nth-child(4) i{background:#fff;border:2px solid var(--acc)}
+nav.menu a:nth-child(2) i{background:var(--teal)}nav.menu a:nth-child(3) i{background:var(--yel)}nav.menu a:nth-child(4) i{background:#fff;border:2px solid var(--acc)}nav.menu a:nth-child(5) i{background:var(--blue)}
 .view{display:none}.view.on{display:block}
 .vhead{padding:26px 0 6px}
 .vhead h2{font-size:clamp(24px,3.4vw,34px);font-weight:800}
@@ -182,6 +182,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#eef6fb}tr.sel td{backgroun
   <a href="#iuran" data-view="iuran"><i></i>Riwayat iuran</a>
   <a href="#kas" data-view="kas"><i></i>Pengeluaran &amp; kas</a>
   <a href="#laporan" data-view="laporan"><i></i>Laporan saldo</a>
+  <a href="#surat" data-view="surat"><i></i>Surat edaran</a>
 </div></nav>
 <main>
 <div class="view" id="v-iuran">
@@ -365,6 +366,28 @@ table.m td.tot{font-variant-numeric:tabular-nums;font-weight:700}
   </div>
   <div class="phead"><img alt=""><div><b>Paguyuban Perumahan Telagawaru Permai</b><div class="pt" id="eTitle"></div><small class="pdate"></small></div></div>
   <div id="eOut"></div>
+</div></div>
+
+<!-- ===== SURAT EDARAN ===== -->
+<style>
+.docwrap{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:8px;overflow:hidden;margin:14px 0 30px}
+.docbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.docbar b{font-size:16px}
+.docbar .pbtn{text-decoration:none;min-height:44px}
+.docframe{position:relative;height:min(82vh,1100px);background:#525659;overflow:hidden}
+.docframe iframe{position:absolute;left:0;top:-56px;width:100%;height:calc(100% + 56px);border:0}
+.docframe .shield{position:absolute;top:0;right:0;width:90px;height:60px;z-index:2}
+.docframe .ld{position:absolute;inset:0;display:grid;place-items:center;color:#ddd;font-size:15px}
+@media(max-width:700px){.docframe{height:75vh}.docbar .pbtn{width:100%;justify-content:center}}
+@media(max-width:700px){nav.menu a:last-child:nth-child(odd){grid-column:1/-1}}
+@media print{#v-surat .docframe{height:auto}}
+</style>
+<div class="view" id="v-surat"><div class="wrap">
+  <div class="vhead"><h2>Surat edaran</h2><p>Surat edaran resmi Paguyuban Perumahan Telagawaru Permai untuk seluruh warga.</p></div>
+  <div class="docwrap">
+    <div class="docbar"><b>Surat edaran paguyuban</b><a class="pbtn" href="https://drive.google.com/uc?export=download&amp;id=1ThUJcQXaj6422VlYpfzqzBbKmVjvd8aB" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Unduh PDF</a></div>
+    <div class="docframe" id="suratFrame"><div class="ld">Memuat surat edaran…</div></div>
+  </div>
 </div></div>
 
 <!-- ===== LAPORAN SALDO ===== -->
@@ -873,11 +896,12 @@ function openPreview(i){
 function closePreview(){$('modal').classList.remove('on');$('frBukti').innerHTML='';$('frKw').innerHTML=''}
 
 /* ===== MENU / TAMPILAN ===== */
-const VIEWS=['iuran','status','kas','laporan'];
+const VIEWS=['iuran','status','kas','laporan','surat'];
 let curView='iuran';
 function showView(force){
   const h=location.hash.slice(1);curView=force||(VIEWS.includes(h)?h:'status');
   for(const v of VIEWS)$('v-'+v).classList.toggle('on',v===curView);
+  if(curView==='surat'&&!$('suratFrame').querySelector('iframe'))$('suratFrame').insertAdjacentHTML('beforeend','<iframe src="https://drive.google.com/file/d/1ThUJcQXaj6422VlYpfzqzBbKmVjvd8aB/preview" title="Surat edaran" sandbox="allow-scripts allow-same-origin" allow="autoplay" loading="lazy"></iframe><div class="shield" aria-hidden="true"></div>');
   document.querySelectorAll('nav.menu a').forEach(a=>{if(a.dataset.view===curView)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
 function initViews(){
