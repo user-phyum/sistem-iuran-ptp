@@ -377,6 +377,17 @@ table.m td.tot{font-variant-numeric:tabular-nums;font-weight:700}
 .docframe{position:relative;height:min(82vh,1100px);background:#525659;overflow:hidden}
 .docframe iframe{position:absolute;left:0;top:-56px;width:100%;height:calc(100% + 56px);border:0}
 .docframe .shield{position:absolute;top:0;right:0;width:90px;height:60px;z-index:2}
+.docframe.locked{height:auto;min-height:260px;background:#f3f5f7;display:grid;place-items:center}
+.lockbox{display:grid;justify-items:center;gap:6px;text-align:center;color:var(--mute);padding:30px 16px}
+.lockbox svg{width:44px;height:44px;color:var(--blue)}
+.lockbox b{color:var(--ink);font-size:17px}
+.lockf,.unl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lockf input{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:16px;width:220px;max-width:100%}
+.lockf input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.unl[hidden],.lockf[hidden]{display:none!important}
+.pwmsg{margin:0;padding:8px 16px;background:#fdecea;color:#a12a26;font-weight:600;font-size:14px;border-bottom:1px solid #f3c2bf}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:700px){.lockf,.unl{width:100%}.lockf input{flex:1;width:auto}.lockf .pbtn{width:100%;justify-content:center}.unl>*{flex:1;justify-content:center}}
 .docframe .ld{position:absolute;inset:0;display:grid;place-items:center;color:#ddd;font-size:15px}
 @media(max-width:700px){.docframe{height:75vh}.docbar .pbtn{width:100%;justify-content:center}}
 @media(max-width:700px){nav.menu a:last-child:nth-child(odd){grid-column:1/-1}}
@@ -385,8 +396,19 @@ table.m td.tot{font-variant-numeric:tabular-nums;font-weight:700}
 <div class="view" id="v-surat"><div class="wrap">
   <div class="vhead"><h2>Surat edaran</h2><p>Surat edaran resmi Paguyuban Perumahan Telagawaru Permai untuk seluruh warga.</p></div>
   <div class="docwrap">
-    <div class="docbar"><b>Surat edaran paguyuban</b><a class="pbtn" href="https://drive.google.com/uc?export=download&amp;id=1ThUJcQXaj6422VlYpfzqzBbKmVjvd8aB" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Unduh PDF</a></div>
-    <div class="docframe" id="suratFrame"><div class="ld">Memuat surat edaran…</div></div>
+    <div class="docbar"><b>Surat edaran paguyuban</b>
+      <form class="lockf" id="suratLock" autocomplete="off">
+        <label for="suratPw" class="sr">Password surat edaran</label>
+        <input id="suratPw" type="password" placeholder="Masukkan password" autocomplete="off" required>
+        <button class="pbtn" type="submit">Tampilkan surat</button>
+      </form>
+      <div class="unl" id="suratTools" hidden>
+        <button class="ghost" type="button" id="suratHide">Sembunyikan surat</button>
+        <a class="pbtn" id="suratDl" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Unduh PDF</a>
+      </div>
+    </div>
+    <p class="pwmsg" id="suratMsg" role="alert" hidden></p>
+    <div class="docframe locked" id="suratFrame"><div class="lockbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><b>Surat edaran terkunci</b><span>Masukkan password di atas untuk menampilkan surat.</span></div></div>
   </div>
 </div></div>
 
@@ -901,7 +923,7 @@ let curView='iuran';
 function showView(force){
   const h=location.hash.slice(1);curView=force||(VIEWS.includes(h)?h:'status');
   for(const v of VIEWS)$('v-'+v).classList.toggle('on',v===curView);
-  if(curView==='surat'&&!$('suratFrame').querySelector('iframe'))$('suratFrame').insertAdjacentHTML('beforeend','<iframe src="https://drive.google.com/file/d/1ThUJcQXaj6422VlYpfzqzBbKmVjvd8aB/preview" title="Surat edaran" sandbox="allow-scripts allow-same-origin" allow="autoplay" loading="lazy"></iframe><div class="shield" aria-hidden="true"></div>');
+  if(curView==='surat')suratSync();
   document.querySelectorAll('nav.menu a').forEach(a=>{if(a.dataset.view===curView)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
 function initViews(){
@@ -1132,6 +1154,33 @@ function openPay(e){
 // Saat warga kembali ke dashboard setelah mengisi form, data dimuat ulang.
 addEventListener('focus',()=>{if(payOpened){payOpened=false;setTimeout(load,3000)}});
 {const hb=document.querySelector('.paybtn');if(hb&&'IntersectionObserver'in window){const io=new IntersectionObserver(es=>$('payFab').classList.toggle('hide',es[0].isIntersecting));io.observe(hb)}else $('payFab').classList.remove('hide')}
+
+/* ===== SURAT EDARAN (dikunci password) ===== */
+// Password: lihat catatan di bawah. Yang disimpan hanya sidik (hash) password, bukan teksnya.
+// Untuk mengganti password, minta dibuatkan hash baru atau ganti SURAT_PW_HASH.
+const SURAT_PW_HASH='1b730d19';          // hash dari password "Paguyuban" (huruf besar/kecil berpengaruh)
+const SURAT_FILE='CFGOkZnaW12SiJkexpnZwlFbWJjM0YjahhVUjpUVoRVM';
+const pwHash=t=>{let h=0x811c9dc5;for(const c of t){h^=c.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(16)};
+let suratOpen=false;
+try{suratOpen=sessionStorage.getItem('ptp-surat')==='1'}catch(_){}
+function suratSync(){
+  const fr=$('suratFrame');
+  $('suratLock').hidden=suratOpen;$('suratTools').hidden=!suratOpen;
+  if(suratOpen){
+    const id=dec(SURAT_FILE);
+    $('suratDl').href='https://drive.google.com/uc?export=download&id='+encodeURIComponent(id);
+    if(!fr.querySelector('iframe')){fr.classList.remove('locked');fr.innerHTML='<div class="ld">Memuat surat edaran…</div><iframe src="https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview" title="Surat edaran" sandbox="allow-scripts allow-same-origin" allow="autoplay"></iframe><div class="shield" aria-hidden="true"></div>'}
+  }else{
+    $('suratDl').href='#';
+    if(!fr.classList.contains('locked')){fr.classList.add('locked');fr.innerHTML='<div class="lockbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><b>Surat edaran disembunyikan</b><span>Masukkan password di atas untuk menampilkan surat.</span></div>'}
+  }
+}
+$('suratLock').addEventListener('submit',e=>{
+  e.preventDefault();const v=$('suratPw').value;
+  if(pwHash(v)===SURAT_PW_HASH){suratOpen=true;try{sessionStorage.setItem('ptp-surat','1')}catch(_){}$('suratMsg').hidden=true;$('suratPw').value='';suratSync()}
+  else{$('suratMsg').textContent='Password salah. Coba lagi.';$('suratMsg').hidden=false;$('suratPw').select()}
+});
+$('suratHide').onclick=()=>{suratOpen=false;try{sessionStorage.removeItem('ptp-surat')}catch(_){}suratSync();$('suratPw').focus()};
 
 /* ===== EVENT ===== */
 let deb;
