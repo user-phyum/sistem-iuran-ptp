@@ -102,6 +102,7 @@ nav.menu a:nth-child(2) i{background:var(--teal)}nav.menu a:nth-child(3) i{backg
 .phead b{font-size:18px}.phead .pt{font-size:15px;font-weight:700}.phead small{color:#555}
 .sec{margin:18px 0}
 .sec>h3{font-size:19px;margin:0 0 10px}
+#linkNote[hidden]{display:none!important}
 .prog{height:16px;border-radius:99px;background:#f9d9cf;overflow:hidden;margin:10px 0 4px}
 .prog i{display:block;height:100%;background:var(--ok)}
 .blok{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;break-inside:avoid}
@@ -322,7 +323,8 @@ table.m td.tot{font-variant-numeric:tabular-nums;font-weight:700}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px}
 </style>
 <section class="res" id="res"><div class="wrap">
-  <div class="resbar"><div><strong id="resInfo">—</strong> <span class="muted" id="resNote"></span></div>
+  <div class="warnbox noprint" id="linkNote" style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between" hidden></div>
+<div class="resbar"><div><strong id="resInfo">—</strong> <span class="muted" id="resNote"></span></div>
     <label class="sortl" for="fSort">Urutkan
     <select id="fSort" class="ghost" autocomplete="off">
       <option value="new" selected>Tanggal input terbaru</option>
@@ -437,6 +439,14 @@ table.m td.tot{font-variant-numeric:tabular-nums;font-weight:700}
 .pane{display:flex;flex-direction:column;min-height:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .pane h4{margin:0;padding:8px 12px;font-size:14px;background:var(--blue);color:#fff}
 .pane.kw h4{background:var(--acc);color:#fff}
+.ptop{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;background:var(--blue);padding:6px 8px 6px 0}
+.kw .ptop{background:var(--acc)}
+.pact{display:flex;gap:6px;margin-left:8px}
+.pact:empty{display:none}
+.pact a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:6px;background:#fff;color:var(--ink);font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
+.pact a:hover{background:#eef6fb}
+.pact a:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.pact svg{width:16px;height:16px;flex:none}
 .frame{position:relative;flex:1;overflow:hidden;background:#2a2826;min-height:200px}
 .frame iframe{position:absolute;left:0;top:-60px;width:100%;height:calc(100% + 60px);border:0}
 .frame .shield{position:absolute;top:0;right:0;width:96px;height:72px;z-index:2}
@@ -447,8 +457,8 @@ table.m td.tot{font-variant-numeric:tabular-nums;font-weight:700}
   <div class="mbox">
     <div class="mhead"><div><h3 id="mTitle">Pratinjau</h3><div class="muted" id="mSub"></div></div><button class="close" id="mClose" type="button" aria-label="Tutup">×</button></div>
     <div class="mpanes" id="mpanes">
-      <div class="pane" id="paneA"><h4 id="hA">Bukti bayar</h4><div class="frame" id="frBukti"></div></div>
-      <div class="pane kw" id="paneB"><h4 id="hB">Kuitansi</h4><div class="frame" id="frKw"></div></div>
+      <div class="pane" id="paneA"><div class="ptop"><h4 id="hA">Bukti bayar</h4><div class="pact" id="actA"></div></div><div class="frame" id="frBukti"></div></div>
+      <div class="pane kw" id="paneB"><div class="ptop"><h4 id="hB">Kuitansi</h4><div class="pact" id="actB"></div></div><div class="frame" id="frKw"></div></div>
     </div>
   </div>
 </div>
@@ -698,7 +708,7 @@ async function load(){
   const bad=[a,b,c].filter(x=>x.err);
   $('syncTxt').textContent=bad.length?(bad.every(x=>x.cached)?'Gagal memperbarui — menampilkan salinan tersimpan':'Sebagian data gagal dimuat. Periksa koneksi lalu muat ulang.')
     :`${ALL.length.toLocaleString('id-ID')} iuran · ${HOUSES.length} rumah · ${KAS.length} catatan kas · diperbarui ${lastLoad.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}`;
-  $('reload').disabled=false;fillOptions();fillOther();apply();renderOther();
+  $('reload').disabled=false;fillOptions();fillOther();apply();renderOther();bukaTautan();
 }
 const hidNorm=x=>String(x||'').toUpperCase().replace(/\s+/g,' ').trim();
 const HID_LABEL=new Set(HIDDEN_HOUSES.map(hidNorm));
@@ -766,6 +776,7 @@ function uniq(f){return [...new Set(ALL.map(f).filter(v=>v!==''&&v!=null))]}
 function fillOptions(){
   setOpts('fBlok',uniq(r=>r.rk.blok).sort().map(v=>[v,'Blok '+v]),'Semua blok');
   const rm=[...new Map(ALL.map(r=>[r.rk.norm,r])).values()].sort(cmpRumah).map(r=>[r.rk.norm,r.rk.norm]);
+  if(rumahTautan&&!rm.some(v=>v[0]===rumahTautan))rm.push([rumahTautan,rumahTautan]);
   setOpts('fRumah',rm,'Semua rumah');
   setOpts('fNama',uniq(r=>r.nama).sort((a,b)=>a.localeCompare(b,'id')).map(v=>[v,v]),'Semua nama');
   setOpts('fBulan',BULAN.map((b,i)=>[i,b]),'Semua bulan');
@@ -859,6 +870,7 @@ function fileBtns(r,i){
   return `<button class="lnk view" type="button" data-p="${i}" ${b||k?'':'disabled'} title="Lihat bukti bayar & kuitansi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>Lihat</button>`;
 }
 function render(){
+  noteTautan();
   $('resInfo').textContent=`${VIEW.length.toLocaleString('id-ID')} transaksi ditampilkan`;
   $('tableView').hidden=mode!=='table';$('matrixView').hidden=mode!=='matrix';
   if(mode==='matrix'){renderMatrix();return}
@@ -904,7 +916,15 @@ function frame(el,url){
   $(el).innerHTML=`<iframe src="${esc(src)}" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" allow="autoplay" loading="lazy" title="Pratinjau file"></iframe><div class="shield" aria-hidden="true"></div>`;
   $(el).oncontextmenu=e=>e.preventDefault();
 }
+// Tombol buka di tab baru & unduh untuk satu berkas
+function fileActs(el,url,nama){
+  const id=driveId(url),u=id?`https://drive.google.com/file/d/${encodeURIComponent(id)}/view`:/^https?:\/\//i.test(url||'')?url:'';
+  const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  $(el).innerHTML=!u?'':`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="Buka ${nama} di tab baru">${ic('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')}Buka</a>`
+    +(id?`<a href="https://drive.google.com/uc?export=download&amp;id=${encodeURIComponent(id)}" target="_blank" rel="noopener" aria-label="Unduh ${nama}">${ic('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>')}Unduh</a>`:'');
+}
 function openDoc(title,sub,a,b,la,lb){
+  $('actA').innerHTML='';$('actB').innerHTML='';
   $('mTitle').textContent=title;$('mSub').textContent=sub;
   $('paneA').hidden=a===null;$('paneA').style.display=a===null?'none':'';$('hA').textContent=la||'Bukti bayar';$('hB').textContent=lb||'Kuitansi';
   $('mpanes').classList.toggle('one',a===null);
@@ -914,6 +934,7 @@ function openDoc(title,sub,a,b,la,lb){
 function openPreview(i){
   const r=VIEW[i];if(!r)return;
   openDoc(`${r.nama||'—'} · Rumah ${r.rumah||'—'}`,`${r.bulan} ${r.tahun||''} · ${rp(r.nominal)} · ${r.jenis||''}${r.kodeByr?' · '+r.kodeByr:''}`,r.bukti,r.kw);
+  fileActs('actA',r.bukti,'bukti bayar');fileActs('actB',r.kw,'kuitansi');
 }
 function closePreview(){$('modal').classList.remove('on');$('frBukti').innerHTML='';$('frKw').innerHTML=''}
 
@@ -926,12 +947,31 @@ function showView(force){
   if(curView==='surat')suratSync();
   document.querySelectorAll('nav.menu a').forEach(a=>{if(a.dataset.view===curView)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
+// Tautan dari form pembayaran: #iuran/B-7 membuka Riwayat iuran rumah B-7, #iuran/ membuka semua rumah
+let tautan=(()=>{const m=location.hash.match(/^#iuran\/(.*)$/);if(!m)return null;let t='';try{t=decodeURIComponent(m[1])}catch(_){}return {rumah:/\d/.test(t)?rumahKey(t).norm:''}})();
+let rumahTautan=tautan?tautan.rumah:'';   // rumah yang catatannya ditampilkan di atas tabel
+function bukaTautan(){
+  if(!tautan)return;
+  const n=tautan.rumah;tautan=null;
+  if(n&&curView==='iuran')goRumah(n);
+}
+function noteTautan(){
+  const el=$('linkNote'),on=!!rumahTautan&&$('fRumah').value===rumahTautan;
+  el.hidden=!on;if(!on)return;
+  const ada=ALL.some(r=>r.rk.norm===rumahTautan);
+  el.innerHTML=`<span>${ada?`Menampilkan riwayat pembayaran <b>rumah ${esc(rumahTautan)}</b>.`:`Belum ada pembayaran <b>rumah ${esc(rumahTautan)}</b> yang tercatat.`} Pembayaran yang baru dikirim akan tampil setelah diperiksa pengurus.</span> <button class="ghost" type="button" id="linkAll">Lihat semua rumah</button>`;
+  $('linkAll').onclick=()=>{rumahTautan='';resetAll()};
+}
 function initViews(){
   const logo=document.querySelector('.brand img')?.src;
   document.querySelectorAll('.phead img').forEach(i=>{if(logo)i.src=logo});
   addEventListener('hashchange',()=>{showView();scrollTo(0,0)});
   // Setiap kali web dibuka / dimuat ulang / dibuka kembali: mulai dari menu Status bayar rumah, posisi paling atas
   const goHome=()=>{
+    if(tautan){
+      try{history.replaceState(null,'',location.pathname+location.search+'#iuran')}catch(_){}
+      showView('iuran');scrollTo(0,0);return;
+    }
     if(location.hash!=='#status'){
       // replaceState bisa ditolak di halaman pratinjau (about:srcdoc); jangan sampai menghentikan skrip
       try{history.replaceState(null,'',location.pathname+location.search+'#status')}
