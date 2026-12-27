@@ -69,7 +69,7 @@ header.top h1{font-size:clamp(28px,4.6vw,48px);font-weight:800;letter-spacing:-.
     </div>
   </div>
   <div class="paywrap">
-    <a class="paybtn" href="https://multi-form.my.canva.site/form-bayar-ptp" target="_blank" rel="noopener" data-pay><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span><b>Bayar iuran sekarang</b><small>Isi form &amp; unggah bukti transfer · buka di tab baru ↗</small></span></a>
+    <a class="paybtn" href="https://user-phyum.github.io/form-bayar-ptp/" target="_blank" rel="noopener" data-pay><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span><b>Bayar iuran sekarang</b><small>Isi form &amp; unggah bukti transfer · buka di tab baru ↗</small></span></a>
   </div>
   <div class="sync">
     <span id="syncTxt">Memuat data dari spreadsheet…</span>
@@ -599,7 +599,7 @@ nav.menu a[aria-current=page] i{background:#fff!important;border-color:#fff!impo
   table.t.riw td::before{display:none!important}
 }
 </style>
-<a class="payfab hide" id="payFab" href="https://multi-form.my.canva.site/form-bayar-ptp" target="_blank" rel="noopener" data-pay aria-label="Bayar iuran (buka di tab baru)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Bayar iuran</a>
+<a class="payfab hide" id="payFab" href="https://user-phyum.github.io/form-bayar-ptp/" target="_blank" rel="noopener" data-pay aria-label="Bayar iuran (buka di tab baru)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Bayar iuran</a>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script>
 {
@@ -629,6 +629,7 @@ const HIDDEN_HOUSES=[
   'E-9',
   'E-22',
   'E-26',
+  'G-20',
 ];
 // Uang iuran dari rumah tersembunyi yang SUDAH masuk tetap dihitung dalam saldo kas
 // (menu Laporan saldo) agar saldo sesuai uang yang benar-benar ada.
@@ -1138,7 +1139,7 @@ function renderLaporan(){
 }
 
 /* ===== FORM BAYAR (tab / jendela baru) ===== */
-const PAY_URL='https://multi-form.my.canva.site/form-bayar-ptp';
+const PAY_URL='https://user-phyum.github.io/form-bayar-ptp/';
 let payOpened=false;
 // Komputer: form dibuka di jendela samping (kanan layar) agar dashboard tetap terlihat.
 // HP/tablet, atau jika jendela diblokir browser: dibuka di tab baru (bawaan link).
